@@ -1,0 +1,6 @@
+{
+  "name": "Nihongo Studio",
+  "description": "Learn Japanese across Bunpo (grammar), Tango (vocabulary), Dokkai (reading), and Choukai (listening) with Kyoto editorial immersion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
