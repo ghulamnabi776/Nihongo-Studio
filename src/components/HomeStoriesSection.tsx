@@ -1,6 +1,7 @@
 import { Check, LayoutGrid, List, Search, Star, Volume2 } from "lucide-react";
 import { useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { DOKKAI_GENRES, DOKKAI_PASSAGES } from "../data/dokkaiStories";
+import { ANIME_SCENE_THUMBS } from "../data/scenes";
 import type { DokkaiPassage } from "../types/studio";
 import { speakJapanese } from "../utils/speech";
 
@@ -67,6 +68,14 @@ export function HomeStoriesSection({
       window.removeEventListener("storage", onSync);
       window.removeEventListener("focus", onSync);
     };
+  }, []);
+
+  useEffect(() => {
+    Object.values(ANIME_SCENE_THUMBS).forEach((src) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = src;
+    });
   }, []);
 
   const toggleRead = (id: string, ev: ReactMouseEvent<HTMLElement>) => {
@@ -410,11 +419,12 @@ export function HomeStoriesSection({
                   }`}
                 >
                   <img
-                    src={story.image}
+                    src={story.thumbnail || story.image}
                     alt={story.titleEn}
-                    loading="lazy"
+                    loading="eager"
+                    decoding="async"
                     referrerPolicy="no-referrer"
-                    className="h-14 w-20 shrink-0 rounded-xl object-cover object-center"
+                    className="ns-story-thumb-wrap h-14 w-20 shrink-0 rounded-xl object-cover object-center"
                   />
 
                   <div className="min-w-0 flex-1">
@@ -516,11 +526,12 @@ export function HomeStoriesSection({
                     </div>
 
                     {/* Matched Anime Artwork Thumbnail with clean bottom scrim */}
-                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#0B1120]">
+                    <div className="ns-story-thumb-wrap relative aspect-[16/10] w-full overflow-hidden rounded-xl">
                       <img
-                        src={story.image}
+                        src={story.thumbnail || story.image}
                         alt={story.titleEn}
-                        loading="lazy"
+                        loading="eager"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-cover object-center transition-transform duration-300 hover:scale-[1.03]"
                       />

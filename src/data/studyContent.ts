@@ -1,10 +1,11 @@
 import type {
-  ChoukaiTrack,
+  ChoukaiStackMeta,
   HeroSlide,
   PillarCardMeta,
   TangoSubAppMeta,
 } from "../types/studio";
 import { ANIME_SCENES, SECTION_MEDIA } from "./scenes";
+export { CHOUKAI_TRACKS } from "./choukaiTracks";
 export { DOKKAI_GENRES, DOKKAI_PASSAGES } from "./dokkaiStories";
 
 function resolveAssetPath(relPath: string): string {
@@ -18,6 +19,55 @@ export const BUNPO_SUBAPP = {
   url: resolveAssetPath("subapps/bunpou-studio.html"),
   badgeLabel: "Bunpo Studio",
 };
+
+export const CHOUKAI_SUBAPP = {
+  id: "choukai-studio" as const,
+  url: resolveAssetPath("subapps/choukai-studio.html"),
+  badgeLabel: "Choukai Studio",
+};
+
+export const CHOUKAI_STACKS: ChoukaiStackMeta[] = [
+  {
+    id: "n5",
+    level: "N5",
+    title: "N5 STACK",
+    jp: "聴解初級 · N5の4本",
+    subtitle: "Station, Ramen, Picnic & Clinic (~1 min tracks)",
+    image: SECTION_MEDIA.kyotoUmbrellaRain,
+    badge: "JLPT N5",
+    trackCountLabel: "4 Stacks · ~4 min",
+  },
+  {
+    id: "n4",
+    level: "N4",
+    title: "N4 STACK",
+    jp: "聴解初中級 · N4の4本",
+    subtitle: "Train Delay, Cafe Shift, Ryokan & Library (~1 min tracks)",
+    image: SECTION_MEDIA.kyotoLanternAlley,
+    badge: "JLPT N4",
+    trackCountLabel: "4 Stacks · ~4 min",
+  },
+  {
+    id: "n3",
+    level: "N3",
+    title: "N3 STACK",
+    jp: "聴解中級 · N3の4本",
+    subtitle: "Office Brief, Lost Card, Apartment & Festival (~1 min)",
+    image: SECTION_MEDIA.starryMtFujiNight,
+    badge: "JLPT N3",
+    trackCountLabel: "4 Stacks · ~4.2 min",
+  },
+  {
+    id: "all",
+    level: "ALL",
+    title: "CORE 12 DECK",
+    jp: "聴解総合 · 全12トラック",
+    subtitle: "All N5–N3 1-min voices · Tap for JP, Urdu & Sindhi",
+    image: SECTION_MEDIA.kyotoAutumnBridge,
+    badge: "N5–N3 ALL",
+    trackCountLabel: "12 Stacks · ~12 min",
+  },
+];
 
 export const TANGO_SUBAPPS: TangoSubAppMeta[] = [
   {
@@ -42,58 +92,6 @@ export const TANGO_SUBAPPS: TangoSubAppMeta[] = [
   },
 ];
 
-export const CHOUKAI_TRACKS: ChoukaiTrack[] = [
-  {
-    id: "c-1",
-    level: "N5",
-    title: "Track 01 · Train Station Directions",
-    jpLabel: "駅での質問",
-    transcriptJp:
-      "すみません、京都[きょうと]行[い]きの電車[でんしゃ]は何番線[なんばんせん]ですか。三番線[さんばんせん]ですよ。十分後[じゅっぷんご]に出発[しゅっぱつ]します。",
-    en: "Excuse me, which platform is the train bound for Kyoto? — It's platform 3. It departs in ten minutes.",
-    ur: "معاف کیجیے، کیوٹو جانے والی ٹرین کس پلیٹ فارم پر ہے؟ — پلیٹ فارم نمبر ۳ پر۔ یہ دس منٹ بعد روانہ ہوگی۔",
-    sd: "معاف ڪجو، ڪيوٽو ويندڙ ٽرين ڪهڙي پليٽ فارم تي آهي؟ — پليٽ فارم ۳ تي. اها ڏھ منٽن ۾ رواني ٿيندي.",
-    question: "When does the train for Kyoto depart?",
-    options: [
-      "From platform 1 immediately",
-      "From platform 3 in 10 minutes",
-      "From platform 5 in 30 minutes",
-    ],
-    answerIndex: 1,
-  },
-  {
-    id: "c-2",
-    level: "N5",
-    title: "Track 02 · Ordering Ramen",
-    jpLabel: "レストランで注文",
-    transcriptJp:
-      "いらっしゃいませ。ご注文[ちゅうもん]はお決[き]まりですか。はい、味噌[みそ]ラーメンを一[ひと]つと、冷[つめ]たいお水[みず]をお願[ねが]いします。",
-    en: "Welcome! Have you decided on your order? — Yes, one miso ramen and a cold water please.",
-    ur: "خوش آمدید! کیا آپ نے آرڈر طے کر لیا؟ — جی ہاں، ایک میسو رامن اور ٹھنڈا پانی دیجیے۔",
-    sd: "ڀلي ڪري آيا! ڇا اوهان آرڊر طئي ڪري ورتو آهي؟ — ها، هڪ ميسو رامين ۽ ٿڌو پاڻي ڏيو.",
-    question: "What did the customer order?",
-    options: [
-      "Two coffees and a cake",
-      "One miso ramen and cold water",
-      "Sushi and hot green tea",
-    ],
-    answerIndex: 1,
-  },
-  {
-    id: "c-3",
-    level: "N4",
-    title: "Track 03 · Weekend Plans",
-    jpLabel: "週末の予定",
-    transcriptJp:
-      "今週末[こんしゅうまつ]、もし天気[てんき]が良[よ]かったら、公園[こうえん]へ桜[さくら]を見[み]に行[い]きませんか。いいですね、午前中[ごぜんちゅう]に出[で]かけましょう。",
-    en: "This weekend, if the weather is nice, would you like to go to the park to see the cherry blossoms? — Sounds great, let's head out in the morning.",
-    ur: "اس ویک اینڈ پر اگر موسم اچھا ہوا تو کیا پارک میں چیری بلاسم دیکھنے چلیں؟ — بہت خوب، صبح نکلتے ہیں۔",
-    sd: "هن هفتي جي آخر ۾ جيڪڏهن موسم سٺي رهي ته ڇا پارڪ ۾ چيري جا گل ڏسڻ هلون؟ — تمام سٺو، صبح جو نڪرنداسين.",
-    question: "What time of day do they plan to go out?",
-    options: ["In the morning", "Late at night", "After dinner"],
-    answerIndex: 0,
-  },
-];
 
 export const HERO_SLIDES: HeroSlide[] = [
   { num: "01", label: "Torii Mist Sanctuary", image: SECTION_MEDIA.toriiMistLake },
@@ -151,7 +149,7 @@ export const PILLAR_CARDS: PillarCardMeta[] = [
     id: "choukai",
     title: "CHOUKAI",
     jp: "聴解 · ちょうかい",
-    subtitle: "Spoken Japanese ear training",
+    subtitle: "1-min N5–N3 voices & speed lab",
     image: SECTION_MEDIA.kyotoUmbrellaRain,
   },
 ];

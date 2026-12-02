@@ -1,5 +1,5 @@
 import type { EnrichedGrammarRule } from "../types/grammar";
-import type { StudyProgress } from "../types/progress";
+import type { PracticeStat, StudyProgress } from "../types/progress";
 import type { ChoukaiTrack, DokkaiPassage } from "../types/studio";
 import {
   buildCategorizedPackageFiles,
@@ -58,7 +58,7 @@ export function triggerBlobDownload(blob: Blob, filename: string): void {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+  window.setTimeout(() => URL.revokeObjectURL(url), 2500);
 }
 
 export function buildOfflineStudyBookHtml(
@@ -271,6 +271,34 @@ export function parseAndRestoreBackupJson(jsonText: string): {
   }
 
   const rawProgress = parsed.progress || {};
+  const cleanPracticed: Record<string, PracticeStat> = {};
+  if (
+    rawProgress.practicedCounts &&
+    typeof rawProgress.practicedCounts === "object" &&
+    !Array.isArray(rawProgress.practicedCounts)
+  ) {
+    for (const [k, v] of Object.entries(
+      rawProgress.practicedCounts as Record<string, unknown>
+    )) {
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        const obj = v as Record<string, unknown>;
+        const attempts =
+          typeof obj.attempts === "number" &&
+          Number.isFinite(obj.attempts) &&
+          obj.attempts >= 0
+            ? Math.floor(obj.attempts)
+            : 0;
+        const correct =
+          typeof obj.correct === "number" &&
+          Number.isFinite(obj.correct) &&
+          obj.correct >= 0
+            ? Math.floor(obj.correct)
+            : 0;
+        cleanPracticed[k] = { attempts, correct };
+      }
+    }
+  }
+
   const nextProgress: StudyProgress = {
     masteredIds: Array.isArray(rawProgress.masteredIds)
       ? rawProgress.masteredIds.filter((id: unknown) => typeof id === "string")
@@ -280,17 +308,19 @@ export function parseAndRestoreBackupJson(jsonText: string): {
           (id: unknown) => typeof id === "string"
         )
       : [],
-    practicedCounts:
-      rawProgress.practicedCounts &&
-      typeof rawProgress.practicedCounts === "object"
-        ? rawProgress.practicedCounts
-        : {},
+    practicedCounts: cleanPracticed,
     totalQuizzesCompleted:
-      typeof rawProgress.totalQuizzesCompleted === "number"
-        ? rawProgress.totalQuizzesCompleted
+      typeof rawProgress.totalQuizzesCompleted === "number" &&
+      Number.isFinite(rawProgress.totalQuizzesCompleted) &&
+      rawProgress.totalQuizzesCompleted >= 0
+        ? Math.floor(rawProgress.totalQuizzesCompleted)
         : 0,
     bestStreak:
-      typeof rawProgress.bestStreak === "number" ? rawProgress.bestStreak : 0,
+      typeof rawProgress.bestStreak === "number" &&
+      Number.isFinite(rawProgress.bestStreak) &&
+      rawProgress.bestStreak >= 0
+        ? Math.floor(rawProgress.bestStreak)
+        : 0,
   };
 
   const nextSelectedIds = Array.isArray(parsed.selectedPracticeRuleIds)
@@ -457,6 +487,20 @@ export async function downloadProgramPackageZip(
   const encoder = new TextEncoder();
   const entries: Array<{ name: string; data: Uint8Array }> = [];
 
+  const subappFiles = [
+    { name: "subapps/bunpou-studio.html", path: "subapps/bunpou-studio.html" },
+    { name: "subapps/kanjikaku.html", path: "subapps/kanjikaku.html" },
+    { name: "subapps/core2000.html", path: "subapps/core2000.html" },
+  ];
+
+  const results = await Promise.all(
+    subappFiles.map(async (item) => ({
+      name: item.name,
+      text: await fetchHtmlAssetText(item.path),
+    }))
+  );
+  const includedSubapps = results.filter((res) => Boolean(res.text));
+
   const payload: OfflineStudioPayload = {
     rules,
     passages,
@@ -464,6 +508,7 @@ export async function downloadProgramPackageZip(
     progress,
     selectedPracticeRuleIds,
     isDark,
+    subappBasePath: includedSubapps.length > 0 ? "subapps/" : undefined,
   };
 
   const categorized = buildCategorizedPackageFiles(payload);
@@ -481,9 +526,13 @@ export async function downloadProgramPackageZip(
     "- nihongo-studio-offline.html     : Single-file portable interactive app (open in any browser)",
     "- bunpou-studio-grammar-book.html : Printable JLPT N5 & N4 grammar reference (English, Urdu, Sindhi)",
     "- bunpou-studio-backup.json       : Full structured grammar rules & your study progress",
-    "- subapps/bunpou-studio.html      : Standalone Bunpo Studio sub-app",
-    "- subapps/kanjikaku.html          : Standalone KanjiKaku stroke studio sub-app",
-    "- subapps/core2000.html           : Standalone Core 2000 Lexicon sub-app",
+    ...(includedSubapps.length > 0
+      ? [
+          "- subapps/bunpou-studio.html      : Standalone Bunpo Studio sub-app",
+          "- subapps/kanjikaku.html          : Standalone KanjiKaku stroke studio sub-app",
+          "- subapps/core2000.html           : Standalone Core 2000 Lexicon sub-app",
+        ]
+      : []),
   ].join("\n");
 
   entries.push({ name: "README.txt", data: encoder.encode(readme) });
@@ -515,20 +564,7 @@ export async function downloadProgramPackageZip(
     ),
   });
 
-  const subappFiles = [
-    { name: "subapps/bunpou-studio.html", path: "subapps/bunpou-studio.html" },
-    { name: "subapps/kanjikaku.html", path: "subapps/kanjikaku.html" },
-    { name: "subapps/core2000.html", path: "subapps/core2000.html" },
-  ];
-
-  const results = await Promise.all(
-    subappFiles.map(async (item) => ({
-      name: item.name,
-      text: await fetchHtmlAssetText(item.path),
-    }))
-  );
-
-  for (const res of results) {
+  for (const res of includedSubapps) {
     if (res.text) {
       entries.push({ name: res.name, data: encoder.encode(res.text) });
     }

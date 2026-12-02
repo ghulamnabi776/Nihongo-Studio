@@ -5,7 +5,6 @@ import { DokkaiStudio } from "./components/DokkaiStudio";
 import { DownloadModal } from "./components/DownloadModal";
 import { EmbeddedSubAppView } from "./components/EmbeddedSubAppView";
 import { HeroSection } from "./components/HeroSection";
-import { HomeStoriesSection } from "./components/HomeStoriesSection";
 import { InspireSection } from "./components/InspireSection";
 import { IntroCurtain } from "./components/IntroCurtain";
 import { MainSideDrawer } from "./components/MainSideDrawer";
@@ -20,6 +19,7 @@ import { ALL_GRAMMAR_RULES } from "./data/allGrammar";
 import { SECTION_MEDIA } from "./data/scenes";
 import {
   BUNPO_SUBAPP,
+  CHOUKAI_SUBAPP,
   CHOUKAI_TRACKS,
   DOKKAI_PASSAGES,
   PILLAR_CARDS,
@@ -31,6 +31,7 @@ import { DEFAULT_APP_SETTINGS, type AppSettings } from "./types/settings";
 import type {
   BunpoView,
   CardPortalTransition,
+  ChoukaiSubAppTarget,
   StudioSectionId,
   TangoSubAppId,
 } from "./types/studio";
@@ -73,6 +74,8 @@ export default function App() {
     null
   );
   const [tangoSubApp, setTangoSubApp] = useState<TangoSubAppId | null>(null);
+  const [choukaiTarget, setChoukaiTarget] =
+    useState<ChoukaiSubAppTarget | null>(null);
   const [bunpoTargetRuleId, setBunpoTargetRuleId] = useState<string | null>(
     null
   );
@@ -277,6 +280,7 @@ export default function App() {
 
       const applyTarget = () => {
         setTangoSubApp(null);
+        setChoukaiTarget(null);
         setBunpoTargetRuleId(sectionId === "bunpo" ? ruleId || null : null);
         setDokkaiTargetStoryId(sectionId === "dokkai" ? storyId || null : null);
         setActiveSection(sectionId);
@@ -372,6 +376,58 @@ export default function App() {
         jp: meta.jp,
         subtitle: meta.subtitle,
         seal: sealMap[meta.id] || "単語スタジオ",
+        image: meta.image,
+        ox: origin.x,
+        oy: origin.y,
+      });
+
+      const t1 = window.setTimeout(() => {
+        applySub();
+        portalIframePendingRef.current = true;
+        const tCap = window.setTimeout(() => releasePortalOut(), 360);
+        transitionTimersRef.current.push(tCap);
+      }, 265);
+
+      transitionTimersRef.current = [t1];
+    },
+    [settings.reducedMotion, clearPortalTimers, releasePortalOut]
+  );
+
+  const openChoukaiSubApp = useCallback(
+    (
+      target: ChoukaiSubAppTarget,
+      meta: {
+        title: string;
+        jp: string;
+        subtitle: string;
+        image: string;
+        seal: string;
+      },
+      ev?: ReactMouseEvent<HTMLElement>
+    ) => {
+      clearPortalTimers();
+      portalIframePendingRef.current = false;
+      stopJapaneseSpeech();
+
+      const applySub = () => {
+        setChoukaiTarget(target);
+        window.scrollTo({ top: 0, behavior: "auto" });
+      };
+
+      if (settings.reducedMotion) {
+        setCardTransition(null);
+        applySub();
+        return;
+      }
+
+      const origin = getClickOrigin(ev);
+
+      setCardTransition({
+        phase: "in",
+        title: meta.title,
+        jp: meta.jp,
+        subtitle: meta.subtitle,
+        seal: meta.seal,
         image: meta.image,
         ox: origin.x,
         oy: origin.y,
@@ -567,8 +623,19 @@ export default function App() {
         title: found.badgeLabel,
       };
     }
+    if (activeSection === "choukai" && choukaiTarget) {
+      const params = new URLSearchParams();
+      if (choukaiTarget.level) params.set("level", choukaiTarget.level);
+      if (choukaiTarget.trackId) params.set("track", choukaiTarget.trackId);
+      const qs = params.toString();
+      return {
+        key: `choukai-${qs || "all"}`,
+        src: qs ? `${CHOUKAI_SUBAPP.url}?${qs}` : CHOUKAI_SUBAPP.url,
+        title: CHOUKAI_SUBAPP.badgeLabel,
+      };
+    }
     return null;
-  }, [activeSection, tangoSubApp, bunpoTargetRuleId]);
+  }, [activeSection, tangoSubApp, choukaiTarget, bunpoTargetRuleId]);
 
   return (
     <>
@@ -579,11 +646,22 @@ export default function App() {
           appKey={embeddedApp.key}
           src={embeddedApp.src}
           title={embeddedApp.title}
-          onBackHome={() => openSection(null)}
+          onBackHome={() => {
+            if (activeSection === "choukai" && choukaiTarget) {
+              setChoukaiTarget(null);
+              refreshStudyData();
+            } else {
+              openSection(null);
+            }
+          }}
           onFrameReady={releasePortalOut}
         />
       ) : activeSection !== null && activeSection !== "bunpo" ? (
-        <div className="min-h-screen flex flex-col lj-studio-reveal lj-theme-shell">
+        <div
+          className={`min-h-screen flex flex-col lj-studio-reveal lj-theme-shell ${
+            activeSection === "dokkai" ? "ns-dokkai-bg" : ""
+          }`}
+        >
           <StudioHeader
             mode="sub"
             navItems={navItems}
@@ -618,10 +696,7 @@ export default function App() {
               />
             )}
             {activeSection === "choukai" && (
-              <ChoukaiStudio
-                showFurigana={showFurigana}
-                explanationLang={explanationLang}
-              />
+              <ChoukaiStudio onOpenSubApp={openChoukaiSubApp} />
             )}
           </main>
         </div>
@@ -662,13 +737,6 @@ export default function App() {
             />
 
             <PillarGridSection onOpenSection={openSection} />
-
-            <HomeStoriesSection
-              onOpenStory={(storyId, ev) =>
-                openSection("dokkai", undefined, ev, undefined, storyId)
-              }
-              onOpenAllLibrary={(ev) => openSection("dokkai", undefined, ev)}
-            />
 
             <InspireSection
               inspirePlaying={inspirePlaying}

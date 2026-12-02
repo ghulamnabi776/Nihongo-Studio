@@ -4,6 +4,12 @@ import animeSchoolCourtyard from "../assets/images/anime_school_courtyard_179622
 import animeShrineFestival from "../assets/images/anime_shrine_festival_1796225880151.jpg";
 import animeStarryObservatory from "../assets/images/anime_starry_observatory_1796225881876.jpg";
 import animeTrainCommute from "../assets/images/anime_train_commute_1796225879053.jpg";
+import animeKonbiniNightThumb from "../assets/images/thumbs/anime_konbini_night_thumb.jpg";
+import animeRamenShopThumb from "../assets/images/thumbs/anime_ramen_shop_thumb.jpg";
+import animeSchoolCourtyardThumb from "../assets/images/thumbs/anime_school_courtyard_thumb.jpg";
+import animeShrineFestivalThumb from "../assets/images/thumbs/anime_shrine_festival_thumb.jpg";
+import animeStarryObservatoryThumb from "../assets/images/thumbs/anime_starry_observatory_thumb.jpg";
+import animeTrainCommuteThumb from "../assets/images/thumbs/anime_train_commute_thumb.jpg";
 import arashiyamaBambooDawn from "../assets/images/arashiyama_bamboo_dawn.jpg";
 import japaneseCastleMist from "../assets/images/japanese_castle_mist_1795724172165.jpg";
 import japaneseCulturalBg from "../assets/images/japanese_cultural_bg_1795546516750.jpg";
@@ -76,6 +82,15 @@ export const ANIME_SCENES: Record<AnimeSceneKey, string> = {
   konbiniNight: animeKonbiniNight,
   shrineFestival: animeShrineFestival,
   starryObservatory: animeStarryObservatory,
+};
+
+export const ANIME_SCENE_THUMBS: Record<AnimeSceneKey, string> = {
+  trainCommute: animeTrainCommuteThumb,
+  ramenShop: animeRamenShopThumb,
+  schoolCourtyard: animeSchoolCourtyardThumb,
+  konbiniNight: animeKonbiniNightThumb,
+  shrineFestival: animeShrineFestivalThumb,
+  starryObservatory: animeStarryObservatoryThumb,
 };
 
 export const SECTION_MEDIA = {

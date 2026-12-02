@@ -24,7 +24,7 @@ export function SubSectionHeader({ section }: SubSectionHeaderProps) {
         >
           {section === "dokkai"
             ? "読解 · Graded Reading N5–N3"
-            : "聴解 · Listening"}
+            : "聴解 · N5–N3 Listening Lab (~1 min tracks)"}
         </div>
         <h1 className="lj-font-condensed mt-1 text-3xl font-bold tracking-wide text-[#1F1A17] uppercase dark:text-[#F4EFE6]">
           {section === "dokkai"

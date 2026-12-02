@@ -15,11 +15,14 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { DOKKAI_GENRES, DOKKAI_PASSAGES } from "../data/dokkaiStories";
+import { ANIME_SCENE_THUMBS } from "../data/scenes";
 import type { ExplanationLang } from "../types/grammar";
 import type { DokkaiPassage } from "../types/studio";
 import { speakJapanese, stopJapaneseSpeech } from "../utils/speech";
-import { DOKKAI_COMPLETED_KEY, DOKKAI_SAVED_KEY } from "./HomeStoriesSection";
 import { RubyText } from "./RubyText";
+
+const DOKKAI_COMPLETED_KEY = "nihongo_dokkai_completed_v1";
+const DOKKAI_SAVED_KEY = "nihongo_dokkai_saved_v1";
 
 interface DokkaiStudioProps {
   showFurigana: boolean;
@@ -143,6 +146,11 @@ export function DokkaiStudio({
   }, []);
 
   useEffect(() => {
+    Object.values(ANIME_SCENE_THUMBS).forEach((src) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = src;
+    });
     return () => {
       stopJapaneseSpeech();
     };
@@ -331,15 +339,15 @@ export function DokkaiStudio({
                 type="button"
                 onClick={closeStory}
                 aria-label="Back to stories"
-                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#DFD3BE] bg-[#FAF4E8] px-3.5 text-xs font-semibold text-[#1F1A17] transition-colors hover:border-[#B9382C]/60 dark:border-white/15 dark:bg-[#111936] dark:text-slate-200 dark:hover:border-[#38BDF8]/50"
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#DDD2C0] bg-[#FFFDF9] px-3.5 text-xs font-semibold text-[#181A1F] transition-colors hover:border-[#60A5FA] hover:bg-white dark:border-[rgba(192,132,252,0.28)] dark:bg-[#10002B] dark:text-[#F6F3FF] dark:hover:border-[rgba(192,132,252,0.6)]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Stories</span>
               </button>
 
-              <div className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#DFD3BE] bg-[#FAF4E8] px-4 text-xs font-semibold tracking-wider text-[#5E5245] uppercase dark:border-white/15 dark:bg-[#111936] dark:text-slate-300">
+              <div className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#DDD2C0] bg-[#FFFDF9] px-4 text-xs font-semibold tracking-wider text-[#5B6472] uppercase dark:border-[rgba(192,132,252,0.28)] dark:bg-[#10002B] dark:text-[#C7BBE6]">
                 <span>PAGE</span>
-                <span className="text-sm font-bold text-[#1F1A17] tabular-nums dark:text-white">
+                <span className="text-sm font-bold text-[#181A1F] tabular-nums dark:text-white">
                   {pageIdx + 1}
                 </span>
                 <span className="opacity-60">/ {totalPages}</span>
@@ -360,7 +368,7 @@ export function DokkaiStudio({
                 className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors ${
                   isSaved
                     ? "border-[#F59E0B]/60 bg-[#F59E0B]/15 text-[#F59E0B]"
-                    : "border-[#DFD3BE] bg-[#FAF4E8] text-[#5E5245] dark:border-white/15 dark:bg-[#111936] dark:text-slate-300"
+                    : "border-[#DDD2C0] bg-[#FFFDF9] text-[#5B6472] hover:bg-white dark:border-[rgba(192,132,252,0.28)] dark:bg-[#10002B] dark:text-[#C7BBE6]"
                 }`}
               >
                 <Star className="h-4 w-4" fill={isSaved ? "currentColor" : "none"} />
@@ -372,7 +380,7 @@ export function DokkaiStudio({
                 className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                   isMarked
                     ? "border-[#3B82F6]/70 bg-gradient-to-r from-[#38BDF8] to-[#2563EB] text-white"
-                    : "border-[#DFD3BE] bg-[#FAF4E8] text-[#5E5245] hover:border-[#3B82F6]/50 dark:border-white/15 dark:bg-[#111936] dark:text-slate-300"
+                    : "border-[#DDD2C0] bg-[#FFFDF9] text-[#5B6472] hover:border-[#3B82F6]/50 hover:bg-white dark:border-[rgba(192,132,252,0.28)] dark:bg-[#10002B] dark:text-[#C7BBE6]"
                 }`}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
@@ -382,11 +390,12 @@ export function DokkaiStudio({
           </div>
 
           {/* Large Rounded Anime Scene Illustration */}
-          <div className="overflow-hidden rounded-2xl border border-[#DFD3BE] bg-[#0B1120] shadow-lg dark:border-white/10">
+          <div className="overflow-hidden rounded-2xl border border-[#DDD2C0] bg-[#F7F1E7] shadow-lg dark:border-[rgba(192,132,252,0.24)] dark:bg-[#10002B]">
             <div className="relative aspect-[16/10] w-full">
               <img
                 src={activeStory.image}
                 alt={activeStory.titleEn}
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover object-center"
               />
@@ -406,9 +415,9 @@ export function DokkaiStudio({
           </div>
 
           {/* Single Unified Shinobi Reading Card */}
-          <div className="rounded-2xl border border-[#DFD3BE] bg-[#FCF8F0] p-6 shadow-md sm:p-8 dark:border-white/10 dark:bg-[#111936]">
+          <div className="ns-dokkai-card rounded-2xl border border-[#DDD2C0] bg-[#FFFDF9] p-6 shadow-md sm:p-8 dark:border-[rgba(192,132,252,0.26)] dark:bg-[#10002B]">
             {/* Continuous Japanese Paragraph with Mint/Teal Furigana */}
-            <div className="text-[1.35rem] leading-[2.45] font-medium text-[#1F1A17] sm:text-[1.55rem] dark:text-[#F8FAFC] [&_rt]:font-medium [&_rt]:text-[#2A6B4E] dark:[&_rt]:text-[#2DD4BF]">
+            <div className="text-[1.35rem] leading-[2.45] font-medium text-[#181A1F] sm:text-[1.55rem] dark:text-[#F8FAFC] [&_rt]:font-medium [&_rt]:text-[#2A6B4E] dark:[&_rt]:text-[#2DD4BF]">
               {currentPage.sentences.map((s, idx) => {
                 const isSpeakingThis = activeSentenceIdx === idx;
                 return (
@@ -439,13 +448,13 @@ export function DokkaiStudio({
 
             {/* Expandable Translation Block */}
             {showTranslation && (
-              <div className="mt-5 space-y-3 rounded-xl border border-[#E6DAC5] bg-[#FAF4E8] p-4 dark:border-white/10 dark:bg-[#0D142B]">
+              <div className="mt-5 space-y-3 rounded-xl border border-[#DDD2C0] bg-[#F7F1E7] p-4 dark:border-[rgba(192,132,252,0.2)] dark:bg-[#1A053D]">
                 {currentPage.sentences.map((s, idx) => (
                   <div
                     key={idx}
                     className={
                       idx > 0
-                        ? "border-t border-[#E6DAC5] pt-2.5 dark:border-white/10"
+                        ? "border-t border-[#DDD2C0] pt-2.5 dark:border-[rgba(192,132,252,0.18)]"
                         : ""
                     }
                   >
@@ -479,14 +488,14 @@ export function DokkaiStudio({
               </div>
             )}
 
-            <hr className="my-6 border-[#E6DAC5] dark:border-white/10" />
+            <hr className="my-6 border-[#DDD2C0] dark:border-[rgba(192,132,252,0.18)]" />
 
             <div className="flex flex-col items-start gap-2.5">
               <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   onClick={onToggleFurigana}
-                  className="inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-full border border-[#D5C7B0] bg-[#FAF4E8] px-4 text-xs font-semibold text-[#1F1A17] transition-colors hover:border-[#2A6B4E] dark:border-white/15 dark:bg-[#192344] dark:text-slate-100 dark:hover:border-[#2DD4BF]/60"
+                  className="inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-full border border-[#DDD2C0] bg-[#F7F1E7] px-4 text-xs font-semibold text-[#181A1F] transition-colors hover:border-[#2A6B4E] hover:bg-white dark:border-[rgba(192,132,252,0.24)] dark:bg-[#1A053D] dark:text-[#F6F3FF] dark:hover:border-[#2DD4BF]/60"
                 >
                   <span className="text-sm font-bold text-[#2A6B4E] dark:text-[#2DD4BF]">
                     あ
@@ -502,7 +511,7 @@ export function DokkaiStudio({
                   className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors ${
                     readingAloud
                       ? "border-[#B9382C] bg-[#B9382C] text-white dark:border-[#2DD4BF] dark:bg-[#2DD4BF]/20 dark:text-[#5EEAD4]"
-                      : "border-[#D5C7B0] bg-[#FAF4E8] text-[#1F1A17] hover:border-[#B9382C]/60 dark:border-white/15 dark:bg-[#192344] dark:text-slate-100 dark:hover:border-[#2DD4BF]/60"
+                      : "border-[#DDD2C0] bg-[#F7F1E7] text-[#181A1F] hover:border-[#B9382C]/60 hover:bg-white dark:border-[rgba(192,132,252,0.24)] dark:bg-[#1A053D] dark:text-[#F6F3FF] dark:hover:border-[#2DD4BF]/60"
                   }`}
                 >
                   <Volume2 className="h-3.5 w-3.5" />
@@ -514,12 +523,12 @@ export function DokkaiStudio({
                 <button
                   type="button"
                   onClick={() => setShowTranslation((v) => !v)}
-                  className="inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-full border border-[#D5C7B0] bg-[#FAF4E8] px-4 text-xs font-semibold text-[#1F1A17] transition-colors hover:border-[#B9382C]/60 dark:border-white/15 dark:bg-[#192344] dark:text-slate-100 dark:hover:border-[#2DD4BF]/60"
+                  className="inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-full border border-[#DDD2C0] bg-[#F7F1E7] px-4 text-xs font-semibold text-[#181A1F] transition-colors hover:border-[#B9382C]/60 hover:bg-white dark:border-[rgba(192,132,252,0.24)] dark:bg-[#1A053D] dark:text-[#F6F3FF] dark:hover:border-[#2DD4BF]/60"
                 >
                   {showTranslation ? (
-                    <EyeOff className="h-3.5 w-3.5 text-[#5E5245] dark:text-slate-300" />
+                    <EyeOff className="h-3.5 w-3.5 text-[#5B6472] dark:text-[#C7BBE6]" />
                   ) : (
-                    <Eye className="h-3.5 w-3.5 text-[#5E5245] dark:text-slate-300" />
+                    <Eye className="h-3.5 w-3.5 text-[#5B6472] dark:text-[#C7BBE6]" />
                   )}
                   <span>
                     {showTranslation ? "Hide translation" : "Show translation"}
@@ -532,7 +541,7 @@ export function DokkaiStudio({
                   className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors ${
                     showRomajiLocal
                       ? "border-[#B9382C] bg-[#B9382C]/10 text-[#B9382C] dark:border-[#E6B85C]/50 dark:bg-[#E6B85C]/15 dark:text-[#E6B85C]"
-                      : "border-[#D5C7B0] bg-[#FAF4E8] text-[#5E5245] dark:border-white/15 dark:bg-[#192344] dark:text-slate-300"
+                      : "border-[#DDD2C0] bg-[#F7F1E7] text-[#5B6472] hover:bg-white dark:border-[rgba(192,132,252,0.24)] dark:bg-[#1A053D] dark:text-[#C7BBE6]"
                   }`}
                 >
                   Romaji
@@ -545,7 +554,7 @@ export function DokkaiStudio({
                     className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors ${
                       showVocabNotes
                         ? "border-[#2A6B4E] bg-[#2A6B4E]/10 text-[#2A6B4E] dark:border-[#2DD4BF]/50 dark:bg-[#2DD4BF]/15 dark:text-[#5EEAD4]"
-                        : "border-[#D5C7B0] bg-[#FAF4E8] text-[#5E5245] dark:border-white/15 dark:bg-[#192344] dark:text-slate-300"
+                        : "border-[#DDD2C0] bg-[#F7F1E7] text-[#5B6472] hover:bg-white dark:border-[rgba(192,132,252,0.24)] dark:bg-[#1A053D] dark:text-[#C7BBE6]"
                     }`}
                   >
                     <BookOpen className="h-3.5 w-3.5" />
@@ -558,13 +567,13 @@ export function DokkaiStudio({
             {showVocabNotes &&
               currentPage.vocabNotes &&
               currentPage.vocabNotes.length > 0 && (
-                <div className="mt-4 grid grid-cols-1 gap-2 border-t border-[#E6DAC5] pt-4 sm:grid-cols-2 dark:border-white/10">
+                <div className="mt-4 grid grid-cols-1 gap-2 border-t border-[#DDD2C0] pt-4 sm:grid-cols-2 dark:border-[rgba(192,132,252,0.18)]">
                   {currentPage.vocabNotes.map((v) => (
                     <button
                       key={`${v.word}-${v.reading}`}
                       type="button"
                       onClick={() => speakJapanese(v.word, 0.85)}
-                      className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#DFD3BE] bg-[#FAF4E8] px-3.5 py-2.5 text-left transition-colors hover:border-[#2A6B4E] dark:border-white/10 dark:bg-[#182246] dark:hover:border-[#2DD4BF]/60"
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#DDD2C0] bg-[#F7F1E7] px-3.5 py-2.5 text-left transition-colors hover:border-[#2A6B4E] hover:bg-white dark:border-[rgba(192,132,252,0.2)] dark:bg-[#1A053D] dark:hover:border-[#2DD4BF]/60"
                     >
                       <div>
                         <div className="text-sm font-bold text-[#1F1A17] dark:text-white">
@@ -585,11 +594,11 @@ export function DokkaiStudio({
           </div>
 
           {isLastPage && (
-            <div className="rounded-2xl border border-[#DFD3BE] bg-[#FAF4E8] p-5 dark:border-white/10 dark:bg-[#111936]">
+            <div className="ns-dokkai-card rounded-2xl border border-[#DDD2C0] bg-[#FFFDF9] p-5 dark:border-[rgba(192,132,252,0.26)] dark:bg-[#10002B]">
               <div className="text-xs font-semibold tracking-wider text-[#B9382C] uppercase dark:text-[#2DD4BF]">
                 Story Comprehension Check
               </div>
-              <div className="mt-1.5 text-base font-semibold text-[#1F1A17] dark:text-white">
+              <div className="mt-1.5 text-base font-semibold text-[#181A1F] dark:text-white">
                 {activeStory.question}
               </div>
               <div className="mt-3 flex flex-col gap-2">
@@ -597,7 +606,7 @@ export function DokkaiStudio({
                   const picked = selectedOpt === idx;
                   const isCorrect = idx === activeStory.answerIndex;
                   let cls =
-                    "border-[#DFD3BE] bg-[#FCF8F0] text-[#1F1A17] hover:border-[#B9382C]/60 dark:border-white/12 dark:bg-white/[0.04] dark:text-slate-100 dark:hover:border-[#2DD4BF]/60";
+                    "border-[#DDD2C0] bg-[#F7F1E7] text-[#181A1F] hover:border-[#60A5FA] hover:bg-white dark:border-[rgba(192,132,252,0.2)] dark:bg-[#1A053D] dark:text-[#F6F3FF] dark:hover:border-[#2DD4BF]/60";
                   if (selectedOpt !== undefined) {
                     if (isCorrect) {
                       cls =
@@ -632,12 +641,12 @@ export function DokkaiStudio({
           )}
 
           {/* Page Navigation Bar */}
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#DFD3BE] bg-[#FAF4E8] px-4 py-3 dark:border-white/10 dark:bg-[#111936]">
+          <div className="ns-dokkai-card flex items-center justify-between gap-3 rounded-2xl border border-[#DDD2C0] bg-[#FFFDF9] px-4 py-3 dark:border-[rgba(192,132,252,0.26)] dark:bg-[#10002B]">
             <button
               type="button"
               disabled={pageIdx === 0}
               onClick={() => goToPage(pageIdx - 1)}
-              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#D5C7B0] bg-[#FCF8F0] px-4 text-xs font-semibold text-[#1F1A17] transition-colors hover:border-[#B9382C]/60 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-[#192344] dark:text-slate-200"
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#DDD2C0] bg-[#F7F1E7] px-4 text-xs font-semibold text-[#181A1F] transition-colors hover:border-[#60A5FA] hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 dark:border-[rgba(192,132,252,0.24)] dark:bg-[#1A053D] dark:text-[#F6F3FF]"
             >
               <ChevronLeft className="h-4 w-4" />
               <span>Previous</span>
@@ -651,8 +660,8 @@ export function DokkaiStudio({
                   onClick={() => goToPage(idx)}
                   className={`h-8 min-w-8 cursor-pointer rounded-full px-2.5 text-xs font-bold tabular-nums transition-colors ${
                     idx === pageIdx
-                      ? "bg-[#B9382C] text-white dark:bg-[#2DD4BF] dark:text-[#0B1120]"
-                      : "border border-[#DFD3BE] bg-[#FCF8F0] text-[#5E5245] hover:border-[#B9382C]/50 dark:border-white/12 dark:bg-white/[0.04] dark:text-slate-300"
+                      ? "bg-[#B9382C] text-white dark:bg-[#2DD4BF] dark:text-[#10002B]"
+                      : "border border-[#DDD2C0] bg-[#F7F1E7] text-[#5B6472] hover:border-[#60A5FA] hover:bg-white dark:border-[rgba(192,132,252,0.22)] dark:bg-[#1A053D] dark:text-[#C7BBE6]"
                   }`}
                 >
                   {p.pageNumber}
@@ -695,7 +704,7 @@ export function DokkaiStudio({
 
   return (
     <div className="lj-container space-y-6">
-      <div className="flex flex-col gap-4 rounded-2xl border border-[var(--lj-border)] bg-[var(--lj-surface)] p-4">
+      <div className="ns-dokkai-card flex flex-col gap-4 rounded-2xl border border-[var(--lj-border)] bg-[var(--lj-surface)] p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[var(--lj-border)] bg-[var(--lj-inset)] p-1">
             {(["ALL", "N5", "N4", "N3", "SAVED", "MARKED"] as const).map((lvl) => {
@@ -893,7 +902,7 @@ export function DokkaiStudio({
 
       {/* Core 2000 Graded Story Cards Grid / List */}
       {displayedStories.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--lj-border)] bg-[var(--lj-surface)] p-8 text-center">
+        <div className="ns-dokkai-card rounded-2xl border border-[var(--lj-border)] bg-[var(--lj-surface)] p-8 text-center">
           <p className="text-sm font-medium text-[var(--lj-muted)]">
             No stories match that level and genre filter.
           </p>
@@ -924,11 +933,12 @@ export function DokkaiStudio({
                 }`}
               >
                 <img
-                  src={story.image}
+                  src={story.thumbnail || story.image}
                   alt={story.titleEn}
-                  loading="lazy"
+                  loading="eager"
+                  decoding="async"
                   referrerPolicy="no-referrer"
-                  className="h-14 w-20 shrink-0 rounded-xl object-cover object-center"
+                  className="ns-story-thumb-wrap h-14 w-20 shrink-0 rounded-xl object-cover object-center"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--lj-muted)] tabular-nums">
@@ -1018,11 +1028,12 @@ export function DokkaiStudio({
                     </div>
                   </div>
 
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#0B1120]">
+                  <div className="ns-story-thumb-wrap relative aspect-[16/10] w-full overflow-hidden rounded-xl">
                     <img
-                      src={story.image}
+                      src={story.thumbnail || story.image}
                       alt={story.titleEn}
-                      loading="lazy"
+                      loading="eager"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover object-center transition-transform duration-300 hover:scale-[1.03]"
                     />

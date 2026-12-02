@@ -1,4 +1,4 @@
-import { DEFAULT_PROGRESS, type StudyProgress } from "../types/progress";
+import { DEFAULT_PROGRESS, type PracticeStat, type StudyProgress } from "../types/progress";
 import {
   DEFAULT_APP_SETTINGS,
   type AccentTheme,
@@ -115,21 +115,56 @@ export function loadProgress(): StudyProgress {
     const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
     if (!raw) return DEFAULT_PROGRESS;
     const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return DEFAULT_PROGRESS;
+
+    const cleanPracticed: Record<string, PracticeStat> = {};
+    if (
+      parsed.practicedCounts &&
+      typeof parsed.practicedCounts === "object" &&
+      !Array.isArray(parsed.practicedCounts)
+    ) {
+      for (const [k, v] of Object.entries(
+        parsed.practicedCounts as Record<string, unknown>
+      )) {
+        if (v && typeof v === "object" && !Array.isArray(v)) {
+          const obj = v as Record<string, unknown>;
+          const attempts =
+            typeof obj.attempts === "number" &&
+            Number.isFinite(obj.attempts) &&
+            obj.attempts >= 0
+              ? Math.floor(obj.attempts)
+              : 0;
+          const correct =
+            typeof obj.correct === "number" &&
+            Number.isFinite(obj.correct) &&
+            obj.correct >= 0
+              ? Math.floor(obj.correct)
+              : 0;
+          cleanPracticed[k] = { attempts, correct };
+        }
+      }
+    }
+
     return {
-      masteredIds: Array.isArray(parsed.masteredIds) ? parsed.masteredIds : [],
-      bookmarkedIds: Array.isArray(parsed.bookmarkedIds)
-        ? parsed.bookmarkedIds
+      masteredIds: Array.isArray(parsed.masteredIds)
+        ? parsed.masteredIds.filter((id: unknown) => typeof id === "string")
         : [],
-      practicedCounts:
-        parsed.practicedCounts && typeof parsed.practicedCounts === "object"
-          ? parsed.practicedCounts
-          : {},
+      bookmarkedIds: Array.isArray(parsed.bookmarkedIds)
+        ? parsed.bookmarkedIds.filter((id: unknown) => typeof id === "string")
+        : [],
+      practicedCounts: cleanPracticed,
       totalQuizzesCompleted:
-        typeof parsed.totalQuizzesCompleted === "number"
-          ? parsed.totalQuizzesCompleted
+        typeof parsed.totalQuizzesCompleted === "number" &&
+        Number.isFinite(parsed.totalQuizzesCompleted) &&
+        parsed.totalQuizzesCompleted >= 0
+          ? Math.floor(parsed.totalQuizzesCompleted)
           : 0,
       bestStreak:
-        typeof parsed.bestStreak === "number" ? parsed.bestStreak : 0,
+        typeof parsed.bestStreak === "number" &&
+        Number.isFinite(parsed.bestStreak) &&
+        parsed.bestStreak >= 0
+          ? Math.floor(parsed.bestStreak)
+          : 0,
     };
   } catch {
     return DEFAULT_PROGRESS;

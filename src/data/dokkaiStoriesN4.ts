@@ -142,52 +142,6 @@ const N4_TOPICS_A: N4Seed[] = [
     [["横丁", "よこちょう", "alleyway"], ["食事", "しょくじ", "meal"]], "Who did they share dinner with in the lantern alley?", "Their coworkers"],
 ];
 
-// Compact N4 generator covering 80 more distinct Japanese cultural, work, travel, school & slice-of-life stories
-const N4_VARIED_CORE: Array<{
-  jp: string;
-  en: string;
-  desc: string;
-  theme: AnimeSceneKey;
-  genres: [string, string];
-  place: [string, string, string, string, string];
-  focus: [string, string, string, string, string];
-  detail: [string, string, string, string, string];
-  vocab: [string, string, string][];
-  q: string;
-  a: string;
-}> = [
-  { jp: "保健室[ほけんしつ]の静[しず]かな午後[ごご]", en: "Resting in the Nurse's Room", desc: "Recovering with warm tea and quiet breeze beside open school curtains.", theme: "schoolCourtyard", genres: ["School", "Daily Life"],
-    place: P("陽[ひ]のあたる保健室[ほけんしつ]", "hi no ataru hokenshitsu", "the sunny school nurse room", "دھوپ والا اسکول نرس روم", "اسڪول جو روشن نرس روم"),
-    focus: P("白[しろ]いカーテンと温[あたた]かいお茶[ちゃ]", "shiroi kaaten to atatakai ocha", "fluttering white curtains and warm tea", "لہراتے سفید پردے اور گرم چائے", "لهرائيندڙ اڇا پردا ۽ گرم چانهه"),
-    detail: P("先生[せんせい]が優[やさ]しく声[こえ]をかけてくれたおかげで、頭痛[ずつう]もすっかり治[なお]りました", "sensei ga yasashiku koe wo kakete kureta okage de, zutsuu mo sukkari naorimashita", "Thanks to the teacher's kind care, the headache disappeared completely", "استاد کی توجہ کی بدولت سر درد بالکل ٹھیک ہو گیا", "استاد جي توجهه سان مٿي جو سور بلڪل ٺيڪ ٿي ويو"),
-    vocab: [["保健室", "ほけんしつ", "school infirmary"], ["治る", "なおる", "to recover"]], q: "What helped cure the headache at school?", a: "Resting quietly with the nurse's kind care" },
-  { jp: "傘[かさ]の忘れ物[わすれもの]箱[ばこ]", en: "Lost and Found Counter", desc: "Retrieving a navy folding umbrella left at the station kiosk.", theme: "konbiniNight", genres: ["Daily Life", "Transport"],
-    place: P("駅[えき]の忘れ物[わすれもの]センター", "eki no wasuremono sentaa", "the station lost-and-found desk", "اسٹیشن کا گمشدہ اشیاء کاؤنٹَر", "اسٽيشن جو گم ٿيل شين وارو ڪائونٽر"),
-    focus: P("紺色[こんいろ]の折りたたみ傘[がさ]", "kon-iro no oritatamigasa", "a navy blue folding umbrella", "گہرے نیلے رنگ کی فولڈنگ چھتری", "گهري نيري رنگ جي فولڊنگ ڇتري"),
-    detail: P("記名[きめい]シールを貼[は]っておいたおかげで、すぐに見[み]つけてもらえました", "kimei shiiru wo hatte oita okage de, sugu ni mitsukete moraemashita", "Because they had stuck a name tag on it, the staff found it right away", "نام کا اسٹیکر لگانے کی وجہ سے عملے نے فوراً ڈھونڈ نکالی", "نالي وارو اسٽيڪر لڳائڻ سبب عملي فوري ڳولي ڏني"),
-    vocab: [["折りたたみ傘", "おりたたみがさ", "folding umbrella"], ["記名", "きめい", "written name"]], q: "How did the staff identify the umbrella quickly?", a: "There was a name sticker on it" },
-  { jp: "朝[あさ]の通勤[つうきん]ラッシュ前[まえ]", en: "Before the Rush Hour", desc: "Taking an express train fifteen minutes earlier to read calmly.", theme: "trainCommute", genres: ["Work", "Transport"],
-    place: P("朝[あさ]七時[しちじ]の快速[かいそく]電車[でんしゃ]", "asa shichiji no kaisoku densha", "the 7 a.m. rapid train", "صبح سات بجے کی تیز ٹرین", "صبح ستين بجي واري تيز ٽرين"),
-    focus: P("お気[き]に入[い]りの文庫本[ぶんこぼん]", "okiniiri no bunkobon", "a pocket paperback novel", "پسندیدہ پاکٹ ناول", "پسنديده ننڍو ناول"),
-    detail: P("一本[いっぽん]早[はや]い電車[でんしゃ]に乗[の]るようにしてから、毎朝[まいあさ]の気分[きぶん]がとても良[よ]くなりました", "ippon hayai densha ni noru you ni shite kara, maiasa no kibun ga totemo yoku narimashita", "Ever since catching one train earlier, every morning felt calm and productive", "ایک ٹرین جلدی پکڑنے کی عادت سے ہر صبح بہت خوشگوار ہو گئی", "هڪ ٽرين اڳ ۾ پڪڙڻ جي عادت سان هر صبح تمام سٺي ٿي وئي"),
-    vocab: [["通勤", "つうきん", "commuting"], ["文庫本", "ぶんこぼん", "paperback"]], q: "Why do they catch the train 15 minutes earlier?", a: "To enjoy reading calmly before rush hour" },
-  { jp: "甘[あま]いぜんざいの冬[ふゆ]", en: "Warm Red Bean Zenzai", desc: "Eating toasted rice cakes in sweet red bean soup at an old teahouse.", theme: "ramenShop", genres: ["Food", "Traditional"],
-    place: P("囲炉裏[いろり]のある甘味処[かんみどころ]", "irori no aru kanmidokoro", "a traditional sweets teahouse", "روایتی مٹھائی اور چائے خانہ", "روايتي مٺائي ۽ چانهه گهر"),
-    focus: P("焼[や]き餅[もち]入[い]りのあたたかいぜんざい", "yakimochi-iri no atatakai zenzai", "sweet red-bean soup with toasted mochi", "بھنے موچی والا میٹھا سوپ", "پڪل موچيءَ وارو مٺو سوپ"),
-    detail: P("外[そと]は木枯[こが]らしが吹[ふ]いていましたが、お店[みせ]の中[なか]は春[はる]のように温[あたた]かでした", "soto wa kogarashi ga fuite imashita ga, omise no naka wa haru no you ni atataka deshita", "Though cold winter wind blew outside, inside the shop felt like warm spring", "باہر سرد ہوائیں چل رہی تھیں مگر دکان کے اندر بہار جیسی گرمائش تھی", "ٻاهر ٿڌيون هوائون هيون پر دڪان اندر بهار جهڙي گرمائش هئي"),
-    vocab: [["甘味処", "かんみどころ", "sweets shop"], ["焼き餅", "やきもち", "toasted rice cake"]], q: "What sat inside the sweet winter soup?", a: "Toasted rice cakes (mochi)" },
-  { jp: "狐[きつね]の面[めん]と夏[なつ]の夜[よる]", en: "Fox Masks at the Shrine", desc: "Admiring painted festival masks hung beside glowing cedar lanterns.", theme: "shrineFestival", genres: ["Traditional", "Fantasy"],
-    place: P("夜[よる]の神楽[かぐら]殿[でん]の前[まえ]", "yoru no kaguraden no mae", "before the evening shrine stage", "رات کو مندر کے اسٹیج کے سامنے", "رات جو مندر جي اسٽيج اڳيان"),
-    focus: P("白[しろ]と赤[あか]のきれいな狐[きつね]の面[めん]", "shiro to aka no kirei na kitsune no men", "hand-painted white-and-red fox masks", "سفید اور سرخ لومڑی کے نقش شدہ مکھوٹے", "اڇو ۽ ڳاڙهو چٽيل لومڙيءَ جو منهن"),
-    detail: P("伝統[でんとう]の踊[おど]りが始[はじ]まると、広場[ひろば]じゅうが拍手[はくしゅ]で包[つつ]まれました", "dentou no odori ga hajimaru to, hirobajuu ga hakushu de tsutsumaremashita", "When the traditional dance began, applause filled the entire plaza", "روایتی رقص شروع ہوتے ہی پورا میدان تالیوں سے گونج اٹھا", "روايتي ناچ شروع ٿيندي ئي سڄو ميدان تاڙين سان گونجي ويو"),
-    vocab: [["伝統", "でんとう", "tradition"], ["拍手", "はくしゅ", "applause"]], q: "What started when applause filled the shrine plaza?", a: "The traditional festival dance" },
-  { jp: "山[やま]の上[うえ]の無線[むせん]通信[つうしん]", en: "Signals Under the Stars", desc: "Testing a portable hobby radio from a starry mountain overlook.", theme: "starryObservatory", genres: ["Sci-Fi", "Hobbies"],
-    place: P("視界[しかい]の開[ひら]けた峠[とうげ]", "shikai no hiraketa touge", "a wide mountain pass", "کھلی پہاڑی درہ", "کليل پهاڙي لڪ"),
-    focus: P("クリアに届[とど]く遠[とお]くの声[こえ]", "kuria ni todoku tooku no koe", "a clear voice from far away", "دور دراز سے آتی صاف آواز", "پري کان ايندڙ صاف آواز"),
-    detail: P("遠[とお]い町[まち]の人[ひと]と星空[ほしぞら]を共有[きょうゆう]できた気[き]がして、胸[むね]が高鳴[たかな]りました", "tooi machi no hito to hoshizora wo kyouyuu dekita ki ga shite, mune ga takanarimashita", "Sharing the starry night with someone far away made their heart race", "دور شہر کے دوست سے ستاروں بھری رات بانٹ کر دل خوش ہو گیا", "پري شهر جي دوست سان تارن ڀري رات ونڊي دل تمام خوش ٿي"),
-    vocab: [["視界", "しかい", "visibility"], ["共有", "きょうゆう", "sharing"]], q: "What did they use on the mountain pass?", a: "A portable hobby radio" },
-];
-
 function expandN4Seeds(list: N4Seed[], prefix: string): CompactStoryTuple[] {
   return list.map((s, idx): CompactStoryTuple => [
     `${prefix}-${idx + 1}`,

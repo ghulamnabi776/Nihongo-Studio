@@ -1,6 +1,23 @@
 export type StudioSectionId = "bunpo" | "tango" | "dokkai" | "choukai";
 export type TangoSubAppId = "kanjikaku" | "core2000";
+export type ChoukaiStackId = "n5" | "n4" | "n3" | "all";
 export type BunpoView = "directory" | "practice" | "flashcards" | "progress";
+
+export interface ChoukaiSubAppTarget {
+  level?: "ALL" | "N5" | "N4" | "N3";
+  trackId?: string;
+}
+
+export interface ChoukaiStackMeta {
+  id: ChoukaiStackId;
+  level: "ALL" | "N5" | "N4" | "N3";
+  title: string;
+  jp: string;
+  subtitle: string;
+  image: string;
+  badge: string;
+  trackCountLabel: string;
+}
 
 export interface SceneBackdrop {
   id: string;
@@ -73,6 +90,7 @@ export interface DokkaiPassage {
   genres: string[];
   animeTheme?: AnimeSceneKey;
   image: string;
+  thumbnail?: string;
   pages: DokkaiPage[];
   sentences: DokkaiSentence[];
   question: string;
@@ -80,18 +98,42 @@ export interface DokkaiPassage {
   answerIndex: number;
 }
 
+export interface ChoukaiLine {
+  speaker: string;
+  speakerJp: string;
+  role: "lead" | "partner" | "narrator";
+  jp: string;
+  romaji: string;
+  en: string;
+  ur: string;
+  sd: string;
+}
+
+export interface ChoukaiQuizQuestion {
+  question: string;
+  options: string[];
+  answerIndex: number;
+  explanation?: string;
+}
+
 export interface ChoukaiTrack {
   id: string;
-  level: "N5" | "N4";
+  level: "N5" | "N4" | "N3";
+  category: string;
+  durationSec: number;
   title: string;
   jpLabel: string;
+  summary: string;
   transcriptJp: string;
   en: string;
   ur: string;
   sd: string;
+  lines: ChoukaiLine[];
+  vocabNotes: DokkaiVocabNote[];
   question: string;
   options: string[];
   answerIndex: number;
+  questions: ChoukaiQuizQuestion[];
 }
 
 export interface CardPortalTransition {

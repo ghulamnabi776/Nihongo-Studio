@@ -791,6 +791,12 @@ const OFFLINE_STUDIO_JS_BODY = `
     dokkaiMarkedIds: readJson("nihongo_dokkai_completed_v1", []),
     dokkaiSavedIds: readJson("nihongo_dokkai_saved_v1", []),
     dokkaiAnswers: {},
+    choukaiLevel: "ALL",
+    choukaiTrackId: null,
+    choukaiSpeed: 1.0,
+    choukaiShowScript: false,
+    choukaiPlaying: false,
+    choukaiLineIdx: -1,
     choukaiAnswers: {}
   };
 
@@ -830,15 +836,76 @@ const OFFLINE_STUDIO_JS_BODY = `
     return out;
   }
 
-  function speakJp(text) {
+  var seqToken = 0;
+  var seqTimer = null;
+
+  function stopJpSpeech() {
+    seqToken += 1;
+    if (seqTimer) {
+      clearTimeout(seqTimer);
+      seqTimer = null;
+    }
+    state.choukaiPlaying = false;
+    state.choukaiLineIdx = -1;
     try {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    } catch (e) {}
+  }
+
+  function speakJp(text, rateOverride) {
+    try {
+      stopJpSpeech();
       if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(stripFurigana(text));
       u.lang = "ja-JP";
-      u.rate = 0.92;
+      u.rate = rateOverride || 0.94;
       window.speechSynthesis.speak(u);
     } catch (e) {}
+  }
+
+  function speakChoukaiSequence(track, startIdx) {
+    stopJpSpeech();
+    if (!track || !track.lines || !track.lines.length) return;
+    var token = seqToken;
+    var lines = track.lines;
+    var rate = state.choukaiSpeed || 1.0;
+    state.choukaiPlaying = true;
+
+    function playAt(idx) {
+      if (token !== seqToken) return;
+      if (idx >= lines.length) {
+        state.choukaiPlaying = false;
+        state.choukaiLineIdx = -1;
+        render();
+        return;
+      }
+      state.choukaiLineIdx = idx;
+      render();
+      var line = lines[idx];
+      if (!("speechSynthesis" in window)) {
+        seqTimer = setTimeout(function () { playAt(idx + 1); }, 2500);
+        return;
+      }
+      try {
+        var u = new SpeechSynthesisUtterance(stripFurigana(line.jp));
+        u.lang = "ja-JP";
+        u.rate = rate;
+        u.pitch = line.role === "partner" ? 0.94 : (line.role === "narrator" ? 1.02 : 1.06);
+        var done = false;
+        var next = function () {
+          if (done || token !== seqToken) return;
+          done = true;
+          seqTimer = setTimeout(function () { playAt(idx + 1); }, 320);
+        };
+        u.onend = next;
+        u.onerror = next;
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        seqTimer = setTimeout(function () { playAt(idx + 1); }, 2200);
+      }
+    }
+
+    playAt(startIdx || 0);
   }
 
   function filteredRules() {
@@ -1297,6 +1364,19 @@ const OFFLINE_STUDIO_JS_BODY = `
   }
 
   function renderTango(root) {
+    if (!window.__HAS_CATEGORIZED_SUBAPPS__) {
+      root.innerHTML =
+        '<div class="ns-panel">' +
+          '<h2 style="margin:0 0 6px;">Standalone Sub-Apps Require the ZIP Package</h2>' +
+          '<p class="ns-sub" style="margin:0 0 14px;">This single-file offline HTML already includes full Bunpo Grammar, Quiz, Flashcards, 300 Dokkai Stories, and Choukai Listening Audio. To open KanjiKaku N5–N3, Core 2000 Lexicon, and standalone Bunpo Studio files offline, export <strong>Complete Categorized Package (.zip)</strong> from the web app&apos;s Download menu.</p>' +
+          '<div class="ns-actions">' +
+            '<button type="button" class="ns-btn is-primary" data-jump-tab="bunpo">Open Bunpo Studio</button>' +
+            '<button type="button" class="ns-btn" data-jump-tab="dokkai">Open Dokkai Reader</button>' +
+            '<button type="button" class="ns-btn" data-jump-tab="choukai">Open Choukai Audio</button>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
     var base = DATA.subappBasePath || "subapps/";
     root.innerHTML =
       '<div class="ns-panel">' +
@@ -1311,34 +1391,100 @@ const OFFLINE_STUDIO_JS_BODY = `
   }
 
   function renderChoukai(root) {
-    root.innerHTML = DATA.tracks.map(function (t) {
-      var chosen = state.choukaiAnswers[t.id];
-      var opts = t.options.map(function (opt, idx) {
+    var list = DATA.tracks.filter(function (t) {
+      return state.choukaiLevel === "ALL" || t.level === state.choukaiLevel;
+    });
+    if (!list.length) list = DATA.tracks;
+    var active = list.find(function (t) { return t.id === state.choukaiTrackId; }) || list[0];
+    if (!active) {
+      root.innerHTML = '<div class="ns-panel">No Choukai listening tracks available.</div>';
+      return;
+    }
+    state.choukaiTrackId = active.id;
+
+    var lvlTabs = ["ALL", "N5", "N4", "N3"].map(function (lvl) {
+      var cnt = lvl === "ALL" ? DATA.tracks.length : DATA.tracks.filter(function (t) { return t.level === lvl; }).length;
+      return '<button type="button" class="ns-tab ' + (state.choukaiLevel === lvl ? 'is-active' : '') + '" data-ch-lvl="' + lvl + '">' + lvl + ' (' + cnt + ')</button>';
+    }).join("");
+
+    var speedBtns = [0.65, 0.8, 1.0, 1.2].map(function (spd) {
+      var on = Math.abs((state.choukaiSpeed || 1.0) - spd) < 0.02;
+      return '<button type="button" class="ns-btn-sm ' + (on ? 'is-on' : '') + '" data-ch-speed="' + spd + '">' + spd.toFixed(2) + 'x</button>';
+    }).join("");
+
+    var trackListHtml = list.map(function (t) {
+      var on = t.id === active.id;
+      var dur = Math.round((t.durationSec || 60) / (state.choukaiSpeed || 1.0));
+      return '<button type="button" class="ns-tab ' + (on ? 'is-active' : '') + '" data-ch-track="' + esc(t.id) + '">' + esc(t.level) + ' · ' + esc(t.jpLabel) + ' (~' + dur + 's)</button>';
+    }).join("");
+
+    var adjSec = Math.round((active.durationSec || 60) / (state.choukaiSpeed || 1.0));
+    var mins = String(Math.floor(adjSec / 60)).padStart(2, "0");
+    var secs = String(adjSec % 60).padStart(2, "0");
+
+    var scriptHtml = "";
+    if (state.choukaiShowScript && active.lines && active.lines.length) {
+      scriptHtml = active.lines.map(function (l, idx) {
+        var isCur = state.choukaiPlaying && state.choukaiLineIdx === idx;
+        return (
+          '<div class="ns-ex" style="' + (isCur ? 'background:var(--accent-soft);padding:8px;border-radius:10px;' : '') + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+              '<strong style="font-size:12px;">' + (idx + 1) + '. ' + esc(l.speaker) + ' (' + esc(l.speakerJp) + ')</strong>' +
+              '<button type="button" class="ns-btn-sm" data-ch-line="' + idx + '">Play Line</button>' +
+            '</div>' +
+            '<div class="ns-ex-jp">' + formatRuby(l.jp, state.furigana) + '</div>' +
+            '<div class="ns-sub">' + esc(l.romaji) + '</div>' +
+            '<div style="font-size:13px;margin-top:2px;">' + esc(l.en) + '</div>' +
+            (l.ur ? '<div class="ns-rtl" dir="rtl" lang="ur">' + esc(l.ur) + '</div>' : '') +
+            (l.sd ? '<div class="ns-rtl" dir="rtl" lang="sd">' + esc(l.sd) + '</div>' : '') +
+          '</div>'
+        );
+      }).join("");
+    } else if (state.choukaiShowScript) {
+      scriptHtml = '<div class="ns-ex-jp">' + formatRuby(active.transcriptJp, state.furigana) + '</div>';
+    } else {
+      scriptHtml = '<div class="ns-sub">Blind listening active. Play the ~1-minute audio first, adjust speed if needed, then click Reveal Script.</div>';
+    }
+
+    var questionsList = (active.questions && active.questions.length)
+      ? active.questions
+      : [{ question: active.question, options: active.options, answerIndex: active.answerIndex }];
+
+    var quizHtml = questionsList.map(function (q, qIdx) {
+      var qKey = active.id + "_q_" + qIdx;
+      var chosen = state.choukaiAnswers[qKey];
+      var opts = q.options.map(function (opt, idx) {
         var cls = "ns-quiz-opt";
         if (typeof chosen === "number") {
-          if (idx === t.answerIndex) cls += " is-correct";
+          if (idx === q.answerIndex) cls += " is-correct";
           else if (idx === chosen) cls += " is-wrong";
         }
-        return '<button type="button" class="' + cls + '" data-choukai="' + esc(t.id) + '" data-opt="' + idx + '">' + esc(opt) + '</button>';
+        return '<button type="button" class="' + cls + '" data-choukai="' + esc(qKey) + '" data-opt="' + idx + '">' + esc(opt) + '</button>';
       }).join("");
-
-      return (
-        '<article class="ns-panel">' +
-          '<div class="ns-card-top"><span class="ns-badge">' + esc(t.level) + ' · CHOUKAI</span><span>' + esc(t.jpLabel) + '</span></div>' +
-          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px;">' +
-            '<h2 style="margin:0;">' + esc(t.title) + '</h2>' +
-            '<button type="button" class="ns-btn is-primary" data-speak="' + esc(stripFurigana(t.transcriptJp)) + '">Play Track Audio</button>' +
-          '</div>' +
-          '<div class="ns-box">' +
-            '<div class="ns-ex-jp">' + formatRuby(t.transcriptJp, state.furigana) + '</div>' +
-            '<div style="margin-top:6px;">' + esc(t.en) + '</div>' +
-            (t.ur ? '<div class="ns-rtl" dir="rtl" lang="ur">' + esc(t.ur) + '</div>' : '') +
-            (t.sd ? '<div class="ns-rtl" dir="rtl" lang="sd">' + esc(t.sd) + '</div>' : '') +
-          '</div>' +
-          '<div style="margin-top:14px;"><strong>Question: ' + esc(t.question) + '</strong>' + opts + '</div>' +
-        '</article>'
-      );
+      return '<div style="margin-top:14px;"><strong>Q' + (qIdx + 1) + '. ' + esc(q.question) + '</strong>' + opts + '</div>';
     }).join("");
+
+    root.innerHTML =
+      '<div class="ns-toolbar" style="flex-direction:column;align-items:stretch;">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">' +
+          '<div class="ns-tabs">' + lvlTabs + '</div>' +
+          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span class="ns-sub">Speed:</span>' + speedBtns + '</div>' +
+        '</div>' +
+        '<div class="ns-tabs" style="margin-top:8px;">' + trackListHtml + '</div>' +
+      '</div>' +
+      '<article class="ns-panel">' +
+        '<div class="ns-card-top"><span class="ns-badge">' + esc(active.level) + ' · ' + esc(active.category || "CHOUKAI") + '</span><span>' + mins + ':' + secs + ' @ ' + (state.choukaiSpeed || 1.0).toFixed(2) + 'x</span></div>' +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px;">' +
+          '<div><h2 style="margin:0;">' + esc(active.title) + '</h2><div class="ns-sub">' + esc(active.summary || active.jpLabel) + '</div></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<button type="button" id="ns-ch-play" class="ns-btn is-primary">' + (state.choukaiPlaying ? 'Stop Audio' : 'Play ~1 Min Audio') + '</button>' +
+            '<button type="button" id="ns-ch-script" class="ns-btn">' + (state.choukaiShowScript ? 'Hide Script' : 'Reveal Script') + '</button>' +
+            '<button type="button" id="ns-furi-btn" class="ns-btn">' + (state.furigana ? 'Furigana: ON' : 'Furigana: OFF') + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ns-box">' + scriptHtml + '</div>' +
+        quizHtml +
+      '</article>';
   }
 
   function renderPractice(root) {
@@ -1386,10 +1532,17 @@ const OFFLINE_STUDIO_JS_BODY = `
         var refocused = document.getElementById("ns-search");
         if (refocused) {
           refocused.focus();
-          refocused.setSelectionRange(state.search.length, state.search.length);
+          try { refocused.setSelectionRange(state.search.length, state.search.length); } catch (err) {}
         }
       };
     }
+
+    root.querySelectorAll("[data-jump-tab]").forEach(function (btn) {
+      btn.onclick = function () {
+        state.tab = btn.getAttribute("data-jump-tab") || "bunpo";
+        render();
+      };
+    });
 
     var levelEl = document.getElementById("ns-level");
     if (levelEl) levelEl.onchange = function (e) { state.level = e.target.value; state.flashIdx = 0; render(); };
@@ -1456,7 +1609,7 @@ const OFFLINE_STUDIO_JS_BODY = `
         var refocusedD = document.getElementById("ns-dokkai-search");
         if (refocusedD) {
           refocusedD.focus();
-          refocusedD.setSelectionRange(state.dokkaiSearch.length, state.dokkaiSearch.length);
+          try { refocusedD.setSelectionRange(state.dokkaiSearch.length, state.dokkaiSearch.length); } catch (err) {}
         }
       };
     }
@@ -1569,6 +1722,70 @@ const OFFLINE_STUDIO_JS_BODY = `
       btn.onclick = function () {
         state.dokkaiAnswers[btn.getAttribute("data-dokkai")] = Number(btn.getAttribute("data-opt"));
         render();
+      };
+    });
+
+    root.querySelectorAll("[data-ch-lvl]").forEach(function (btn) {
+      btn.onclick = function () {
+        stopJpSpeech();
+        state.choukaiLevel = btn.getAttribute("data-ch-lvl") || "ALL";
+        state.choukaiTrackId = null;
+        render();
+      };
+    });
+
+    root.querySelectorAll("[data-ch-track]").forEach(function (btn) {
+      btn.onclick = function () {
+        stopJpSpeech();
+        state.choukaiTrackId = btn.getAttribute("data-ch-track");
+        render();
+      };
+    });
+
+    root.querySelectorAll("[data-ch-speed]").forEach(function (btn) {
+      btn.onclick = function () {
+        var nextSpd = Number(btn.getAttribute("data-ch-speed")) || 1.0;
+        var wasPlaying = state.choukaiPlaying;
+        var curLine = Math.max(0, state.choukaiLineIdx);
+        state.choukaiSpeed = nextSpd;
+        if (wasPlaying) {
+          var t = DATA.tracks.find(function (x) { return x.id === state.choukaiTrackId; });
+          if (t) { speakChoukaiSequence(t, curLine); return; }
+        }
+        render();
+      };
+    });
+
+    var chPlayBtn = document.getElementById("ns-ch-play");
+    if (chPlayBtn) {
+      chPlayBtn.onclick = function () {
+        if (state.choukaiPlaying) {
+          stopJpSpeech();
+          render();
+          return;
+        }
+        var t = DATA.tracks.find(function (x) { return x.id === state.choukaiTrackId; }) || DATA.tracks[0];
+        if (t && t.lines && t.lines.length) {
+          speakChoukaiSequence(t, 0);
+        } else if (t) {
+          speakJp(t.transcriptJp, state.choukaiSpeed || 1.0);
+        }
+      };
+    }
+
+    var chScriptBtn = document.getElementById("ns-ch-script");
+    if (chScriptBtn) {
+      chScriptBtn.onclick = function () {
+        state.choukaiShowScript = !state.choukaiShowScript;
+        render();
+      };
+    }
+
+    root.querySelectorAll("[data-ch-line]").forEach(function (btn) {
+      btn.onclick = function () {
+        var idx = Number(btn.getAttribute("data-ch-line")) || 0;
+        var t = DATA.tracks.find(function (x) { return x.id === state.choukaiTrackId; });
+        if (t) speakChoukaiSequence(t, idx);
       };
     });
 
@@ -1709,7 +1926,7 @@ ${SHELL_HEADER_MARKUP}
 
   const studioJs = [
     `window.__NIHONGO_STUDIO_DATA__ = ${serializeForInlineScript(compact)};`,
-    `window.__HAS_CATEGORIZED_SUBAPPS__ = true;`,
+    `window.__HAS_CATEGORIZED_SUBAPPS__ = ${Boolean(payload.subappBasePath)};`,
     OFFLINE_STUDIO_JS_BODY,
   ].join("\n");
 

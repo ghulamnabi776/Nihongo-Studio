@@ -5,7 +5,7 @@ import type {
   DokkaiSentence,
   DokkaiVocabNote,
 } from "../types/studio";
-import { ANIME_SCENES } from "./scenes";
+import { ANIME_SCENES, ANIME_SCENE_THUMBS } from "./scenes";
 
 export const DOKKAI_GENRES = [
   "Daily Life",
@@ -33,8 +33,12 @@ export function createStory(input: StoryInput): DokkaiPassage {
     ...page,
     pageNumber: idx + 1,
   }));
+  const thumbnail =
+    input.thumbnail ||
+    (input.animeTheme ? ANIME_SCENE_THUMBS[input.animeTheme] : input.image);
   return {
     ...input,
+    thumbnail,
     pages,
     sentences: pages.flatMap((p) => p.sentences),
   };
@@ -736,6 +740,7 @@ export function buildStoriesFromSeeds(
       genres: [...seed.genres],
       animeTheme: seed.theme,
       image: ANIME_SCENES[seed.theme],
+      thumbnail: ANIME_SCENE_THUMBS[seed.theme],
       pages,
       question: seed.question,
       options,
