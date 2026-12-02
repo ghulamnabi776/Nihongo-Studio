@@ -5,6 +5,7 @@ import { DokkaiStudio } from "./components/DokkaiStudio";
 import { DownloadModal } from "./components/DownloadModal";
 import { EmbeddedSubAppView } from "./components/EmbeddedSubAppView";
 import { HeroSection } from "./components/HeroSection";
+import { HomeStoriesSection } from "./components/HomeStoriesSection";
 import { InspireSection } from "./components/InspireSection";
 import { IntroCurtain } from "./components/IntroCurtain";
 import { MainSideDrawer } from "./components/MainSideDrawer";
@@ -73,6 +74,9 @@ export default function App() {
   );
   const [tangoSubApp, setTangoSubApp] = useState<TangoSubAppId | null>(null);
   const [bunpoTargetRuleId, setBunpoTargetRuleId] = useState<string | null>(
+    null
+  );
+  const [dokkaiTargetStoryId, setDokkaiTargetStoryId] = useState<string | null>(
     null
   );
 
@@ -263,7 +267,8 @@ export default function App() {
       sectionId: StudioSectionId | null,
       _bunpoView?: BunpoView,
       ev?: ReactMouseEvent<HTMLElement>,
-      ruleId?: string | null
+      ruleId?: string | null,
+      storyId?: string | null
     ) => {
       clearPortalTimers();
       portalIframePendingRef.current = false;
@@ -273,6 +278,7 @@ export default function App() {
       const applyTarget = () => {
         setTangoSubApp(null);
         setBunpoTargetRuleId(sectionId === "bunpo" ? ruleId || null : null);
+        setDokkaiTargetStoryId(sectionId === "dokkai" ? storyId || null : null);
         setActiveSection(sectionId);
         if (sectionId === null) {
           refreshStudyData();
@@ -607,6 +613,8 @@ export default function App() {
                 showRomaji={settings.showRomaji}
                 explanationLang={explanationLang}
                 onToggleFurigana={() => setShowFurigana((v) => !v)}
+                initialStoryId={dokkaiTargetStoryId}
+                onClearInitialStory={() => setDokkaiTargetStoryId(null)}
               />
             )}
             {activeSection === "choukai" && (
@@ -654,6 +662,13 @@ export default function App() {
             />
 
             <PillarGridSection onOpenSection={openSection} />
+
+            <HomeStoriesSection
+              onOpenStory={(storyId, ev) =>
+                openSection("dokkai", undefined, ev, undefined, storyId)
+              }
+              onOpenAllLibrary={(ev) => openSection("dokkai", undefined, ev)}
+            />
 
             <InspireSection
               inspirePlaying={inspirePlaying}

@@ -23,6 +23,10 @@
     />
     <script>
       (function () {
+        if (window.location && window.location.protocol === "file:") {
+          window.location.replace("./nihongo-studio-offline.html");
+          return;
+        }
         try {
           var t = localStorage.getItem("bunpou_studio_theme_v1");
           if (t !== "light") {

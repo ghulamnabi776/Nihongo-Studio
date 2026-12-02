@@ -43,12 +43,37 @@ export interface DokkaiSentence {
   sd: string;
 }
 
+export interface DokkaiVocabNote {
+  word: string;
+  reading: string;
+  meaning: string;
+}
+
+export interface DokkaiPage {
+  pageNumber: number;
+  heading?: string;
+  sentences: DokkaiSentence[];
+  vocabNotes?: DokkaiVocabNote[];
+}
+
+export type AnimeSceneKey =
+  | "trainCommute"
+  | "ramenShop"
+  | "schoolCourtyard"
+  | "konbiniNight"
+  | "shrineFestival"
+  | "starryObservatory";
+
 export interface DokkaiPassage {
   id: string;
-  level: "N5" | "N4";
+  level: "N5" | "N4" | "N3";
   titleJp: string;
   titleEn: string;
+  description: string;
+  genres: string[];
+  animeTheme?: AnimeSceneKey;
   image: string;
+  pages: DokkaiPage[];
   sentences: DokkaiSentence[];
   question: string;
   options: string[];

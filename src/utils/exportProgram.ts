@@ -13,7 +13,7 @@ import {
 import { formatCleanPattern } from "./speech";
 
 export function resolvePublicUrl(relPath: string): string {
-  const base = import.meta.env.BASE_URL || "/";
+  const base = import.meta.env?.BASE_URL || "/";
   const cleanBase = base.endsWith("/") ? base : `${base}/`;
   return `${cleanBase}${relPath.replace(/^\/+/, "")}`;
 }

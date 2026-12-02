@@ -1,3 +1,9 @@
+import animeKonbiniNight from "../assets/images/anime_konbini_night_1796225879563.jpg";
+import animeRamenShop from "../assets/images/anime_ramen_shop_1796225879003.jpg";
+import animeSchoolCourtyard from "../assets/images/anime_school_courtyard_1796225879648.jpg";
+import animeShrineFestival from "../assets/images/anime_shrine_festival_1796225880151.jpg";
+import animeStarryObservatory from "../assets/images/anime_starry_observatory_1796225881876.jpg";
+import animeTrainCommute from "../assets/images/anime_train_commute_1796225879053.jpg";
 import arashiyamaBambooDawn from "../assets/images/arashiyama_bamboo_dawn.jpg";
 import japaneseCastleMist from "../assets/images/japanese_castle_mist_1795724172165.jpg";
 import japaneseCulturalBg from "../assets/images/japanese_cultural_bg_1795546516750.jpg";
@@ -9,7 +15,7 @@ import kyotoShrineWaterfall from "../assets/images/kyoto_shrine_waterfall.jpg";
 import kyotoUmbrellaRain from "../assets/images/kyoto_umbrella_rain_1795724173409.jpg";
 import starryMtFujiNight from "../assets/images/starry_mt_fuji_night_1795724173419.jpg";
 import toriiMistLake from "../assets/images/torii_mist_lake_1795724171346.jpg";
-import type { SceneBackdrop } from "../types/studio";
+import type { AnimeSceneKey, SceneBackdrop } from "../types/studio";
 
 export const SCENE_BACKDROPS: SceneBackdrop[] = [
   {
@@ -62,6 +68,15 @@ export const SCENE_BACKDROPS: SceneBackdrop[] = [
     image: starryMtFujiNight,
   },
 ];
+
+export const ANIME_SCENES: Record<AnimeSceneKey, string> = {
+  trainCommute: animeTrainCommute,
+  ramenShop: animeRamenShop,
+  schoolCourtyard: animeSchoolCourtyard,
+  konbiniNight: animeKonbiniNight,
+  shrineFestival: animeShrineFestival,
+  starryObservatory: animeStarryObservatory,
+};
 
 export const SECTION_MEDIA = {
   kyotoCanopy: kyotoMistyToriiCanopy,

@@ -26,6 +26,14 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          const offlineSrc = path.resolve(import.meta.dirname, 'nihongo-studio-offline.html');
+          const offlineDist = path.resolve(distDir, 'nihongo-studio-offline.html');
+          if (fs.existsSync(distDir) && fs.existsSync(offlineSrc)) {
+            const offlineHtml = fs
+              .readFileSync(offlineSrc, 'utf8')
+              .replace('"subappBasePath":"public/subapps/"', '"subappBasePath":"subapps/"');
+            fs.writeFileSync(offlineDist, offlineHtml, 'utf8');
+          }
         },
       },
     ],

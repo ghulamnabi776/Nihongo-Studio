@@ -20,17 +20,13 @@ export function SubSectionHeader({ section }: SubSectionHeaderProps) {
     <div className="lj-container" style={{ marginBottom: "1.5rem" }}>
       <div>
         <div
-          style={{
-            fontSize: "11px",
-            fontWeight: 600,
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
-            color: "#D95B38",
-          }}
+          className="text-xs font-semibold tracking-[0.14em] text-[#B9382C] uppercase dark:text-[#E6B85C]"
         >
-          {section === "dokkai" ? "読解 · Reading" : "聴解 · Listening"}
+          {section === "dokkai"
+            ? "読解 · Graded Reading N5–N3"
+            : "聴解 · Listening"}
         </div>
-        <h1 className="lj-font-condensed text-3xl font-bold tracking-wide text-white uppercase">
+        <h1 className="lj-font-condensed mt-1 text-3xl font-bold tracking-wide text-[#1F1A17] uppercase dark:text-[#F4EFE6]">
           {section === "dokkai"
             ? "DOKKAI STORIES · 読解"
             : "CHOUKAI LISTENING · 聴解"}

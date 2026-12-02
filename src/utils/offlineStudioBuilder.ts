@@ -9,6 +9,7 @@ export interface OfflineStudioPayload {
   progress: StudyProgress;
   selectedPracticeRuleIds: string[];
   isDark: boolean;
+  subappBasePath?: string;
 }
 
 export interface CategorizedPackageFiles {
@@ -57,11 +58,16 @@ function buildCompactDataset(payload: OfflineStudioPayload) {
       verbForm: r.verbForm || "",
       examples: r.examples,
     })),
+    subappBasePath: payload.subappBasePath || "subapps/",
     passages: payload.passages.map((p) => ({
       id: p.id,
       level: p.level,
       titleJp: p.titleJp,
       titleEn: p.titleEn,
+      description: p.description || "",
+      genres: p.genres || [],
+      animeTheme: p.animeTheme || "shrineFestival",
+      pages: p.pages || [{ pageNumber: 1, sentences: p.sentences, vocabNotes: [] }],
       sentences: p.sentences,
       question: p.question,
       options: p.options,
@@ -424,6 +430,290 @@ ruby rt {
   border-color: var(--accent);
 }
 
+.ns-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ns-chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ns-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.ns-story-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.ns-story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 180ms ease;
+}
+
+.ns-story-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.ns-story-card.is-memorized {
+  background: linear-gradient(135deg, #111d3c 0%, #172f66 55%, #123e63 100%);
+  border-color: rgba(96, 165, 250, 0.55);
+  color: #eef5ff;
+  box-shadow: 0 12px 26px -8px rgba(15, 42, 94, 0.52), 0 0 14px rgba(56, 189, 248, 0.18);
+}
+
+html:not(.dark) .ns-story-card.is-memorized {
+  background: linear-gradient(135deg, #e5effc 0%, #d2e4fa 55%, #c1daf7 100%);
+  border-color: #3b82f6;
+  color: #0f2557;
+}
+
+.ns-story-card.is-memorized .ns-sub {
+  color: #bfd8f8;
+}
+
+html:not(.dark) .ns-story-card.is-memorized .ns-sub {
+  color: #1e40af;
+}
+
+.ns-c2k-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ns-c2k-rank {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.ns-story-card.is-memorized .ns-c2k-rank {
+  color: #bfd8f8;
+}
+
+html:not(.dark) .ns-story-card.is-memorized .ns-c2k-rank {
+  color: #1e40af;
+}
+
+.ns-mini-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--muted);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ns-mini-btn.is-saved {
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.ns-tick-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 2px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ns-tick-btn.checked {
+  background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 52%, #2563eb 100%);
+  border-color: rgba(191, 219, 254, 0.95);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+}
+
+.ns-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin: 10px 0 14px;
+}
+
+.ns-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #3b82f6 52%, #2563eb 100%);
+}
+
+.ns-story-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.ns-story-cover {
+  position: relative;
+  height: 148px;
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #F4EFE6;
+  cursor: pointer;
+}
+
+.ns-story-cover > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.ns-story-cover-top,
+.ns-story-cover-bot {
+  position: relative;
+  z-index: 1;
+}
+
+.ns-story-cover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ns-pill-dark {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(8, 12, 24, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ns-genre-tag {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.ns-reader-wrap {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.ns-reader-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+
+.ns-reader-jp {
+  font-size: 23px;
+  line-height: 2.35;
+  font-weight: 500;
+}
+
+.ns-reader-jp ruby rt {
+  color: #2DD4BF;
+  font-weight: 600;
+  font-size: 0.52em;
+}
+
+.ns-reader-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 18px;
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.ns-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ns-pill-btn:hover {
+  border-color: #2DD4BF;
+}
+
+.ns-lvl-n5 {
+  background: rgba(6, 78, 59, 0.9);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #A7F3D0;
+}
+
+.ns-lvl-n4 {
+  background: rgba(69, 26, 3, 0.9);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #FDE68A;
+}
+
+.ns-lvl-n3 {
+  background: rgba(12, 45, 72, 0.9);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #BAE6FD;
+}
+
 .ns-hidden {
   display: none !important;
 }
@@ -491,6 +781,15 @@ const OFFLINE_STUDIO_JS_BODY = `
     quizScore: 0,
     quizTotal: 0,
     quizStreak: 0,
+    dokkaiLevel: "ALL",
+    dokkaiGenre: "ALL",
+    dokkaiSearch: "",
+    dokkaiLimit: 24,
+    dokkaiStoryId: null,
+    dokkaiPageIdx: 0,
+    dokkaiShowTrans: false,
+    dokkaiMarkedIds: readJson("nihongo_dokkai_completed_v1", []),
+    dokkaiSavedIds: readJson("nihongo_dokkai_saved_v1", []),
     dokkaiAnswers: {},
     choukaiAnswers: {}
   };
@@ -760,45 +1059,255 @@ const OFFLINE_STUDIO_JS_BODY = `
         : '<div class="ns-panel">No grammar rules match your search query.</div>');
   }
 
+  function levelPillClass(lvl) {
+    if (lvl === "N5") return "ns-pill-dark ns-lvl-n5";
+    if (lvl === "N4") return "ns-pill-dark ns-lvl-n4";
+    return "ns-pill-dark ns-lvl-n3";
+  }
+
+  function themeCoverSvg(theme) {
+    if (theme === "trainCommute") {
+      return '<svg viewBox="0 0 320 180" preserveAspectRatio="none"><defs><linearGradient id="gTrain" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#172554"/><stop offset="60%" stop-color="#2563eb"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="320" height="180" fill="url(#gTrain)"/><circle cx="255" cy="52" r="24" fill="#fde68a" opacity="0.72"/><rect x="0" y="118" width="320" height="62" fill="#0f172a" opacity="0.68"/><rect x="34" y="102" width="180" height="30" rx="6" fill="#e2e8f0" opacity="0.9"/><rect x="44" y="108" width="26" height="14" rx="2" fill="#38bdf8"/><rect x="78" y="108" width="26" height="14" rx="2" fill="#38bdf8"/><rect x="112" y="108" width="26" height="14" rx="2" fill="#38bdf8"/></svg>';
+    }
+    if (theme === "ramenShop") {
+      return '<svg viewBox="0 0 320 180" preserveAspectRatio="none"><defs><linearGradient id="gRamen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="60%" stop-color="#9a3412"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="320" height="180" fill="url(#gRamen)"/><circle cx="95" cy="48" r="14" fill="#ef4444"/><circle cx="145" cy="48" r="14" fill="#f97316"/><path d="M90 120 Q160 156 230 120 Z" fill="#fef3c7" opacity="0.9"/><rect x="0" y="138" width="320" height="42" fill="#1c1917" opacity="0.7"/></svg>';
+    }
+    if (theme === "schoolCourtyard") {
+      return '<svg viewBox="0 0 320 180" preserveAspectRatio="none"><defs><linearGradient id="gSchool" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="65%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#fbcfe8"/></linearGradient></defs><rect width="320" height="180" fill="url(#gSchool)"/><circle cx="62" cy="54" r="34" fill="#f9a8d4" opacity="0.78"/><circle cx="265" cy="60" r="28" fill="#f472b6" opacity="0.72"/><rect x="92" y="92" width="136" height="58" fill="#f8fafc" opacity="0.78"/><rect x="0" y="142" width="320" height="38" fill="#0f172a" opacity="0.45"/></svg>';
+    }
+    if (theme === "konbiniNight") {
+      return '<svg viewBox="0 0 320 180" preserveAspectRatio="none"><defs><linearGradient id="gKonbini" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#090d16"/><stop offset="65%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect width="320" height="180" fill="url(#gKonbini)"/><rect x="44" y="72" width="232" height="68" rx="6" fill="#0ea5e9" opacity="0.34"/><rect x="44" y="68" width="232" height="10" fill="#22c55e" opacity="0.85"/><rect x="74" y="92" width="90" height="48" fill="#fef08a" opacity="0.78"/><rect x="0" y="142" width="320" height="38" fill="#020617" opacity="0.8"/></svg>';
+    }
+    if (theme === "starryObservatory") {
+      return '<svg viewBox="0 0 320 180" preserveAspectRatio="none"><defs><linearGradient id="gStar" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#020617"/><stop offset="65%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs><rect width="320" height="180" fill="url(#gStar)"/><circle cx="60" cy="34" r="2" fill="#fff"/><circle cx="130" cy="24" r="2" fill="#bae6fd"/><circle cx="210" cy="40" r="2.5" fill="#fde68a"/><circle cx="270" cy="28" r="2" fill="#fff"/><polygon points="50,152 160,78 270,152" fill="#0f172a" opacity="0.82"/><polygon points="138,94 160,78 182,94 168,90 152,92" fill="#e2e8f0" opacity="0.85"/></svg>';
+    }
+    return '<svg viewBox="0 0 320 180" preserveAspectRatio="none"><defs><linearGradient id="gShrine" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="60%" stop-color="#7f1d1d"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><rect width="320" height="180" fill="url(#gShrine)"/><rect x="96" y="72" width="128" height="10" rx="3" fill="#ef4444"/><rect x="116" y="82" width="12" height="72" fill="#dc2626"/><rect x="192" y="82" width="12" height="72" fill="#dc2626"/><rect x="0" y="144" width="320" height="36" fill="#0f172a" opacity="0.72"/></svg>';
+  }
+
+  function toggleStoryMark(id) {
+    var idx = state.dokkaiMarkedIds.indexOf(id);
+    if (idx === -1) state.dokkaiMarkedIds.push(id);
+    else state.dokkaiMarkedIds.splice(idx, 1);
+    writeJson("nihongo_dokkai_completed_v1", state.dokkaiMarkedIds);
+    render();
+  }
+
+  function toggleStorySave(id) {
+    var idx = state.dokkaiSavedIds.indexOf(id);
+    if (idx === -1) state.dokkaiSavedIds.push(id);
+    else state.dokkaiSavedIds.splice(idx, 1);
+    writeJson("nihongo_dokkai_saved_v1", state.dokkaiSavedIds);
+    render();
+  }
+
   function renderDokkai(root) {
-    root.innerHTML = DATA.passages.map(function (p) {
-      var chosen = state.dokkaiAnswers[p.id];
-      var sents = p.sentences.map(function (s) {
-        return (
-          '<div class="ns-ex">' +
-            '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">' +
-              '<div class="ns-ex-jp">' + formatRuby(s.jp, state.furigana) + '</div>' +
-              '<button type="button" class="ns-btn-sm" data-speak="' + esc(stripFurigana(s.jp)) + '">Listen</button>' +
+    if (state.dokkaiStoryId) {
+      var story = DATA.passages.find(function (p) { return p.id === state.dokkaiStoryId; });
+      if (story) {
+        var pages = (story.pages && story.pages.length) ? story.pages : [{ pageNumber: 1, sentences: story.sentences || [], vocabNotes: [] }];
+        var pIdx = Math.max(0, Math.min(pages.length - 1, state.dokkaiPageIdx || 0));
+        var curPage = pages[pIdx];
+        var isLast = pIdx === pages.length - 1;
+        var chosen = state.dokkaiAnswers[story.id];
+        var isMarked = state.dokkaiMarkedIds.indexOf(story.id) !== -1;
+        var pageText = curPage.sentences.map(function (s) { return stripFurigana(s.jp); }).join(" ");
+
+        var topBar =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">' +
+            '<div style="display:flex;align-items:center;gap:8px;">' +
+              '<button type="button" id="ns-dokkai-back" class="ns-pill-btn">Stories</button>' +
+              '<span class="ns-pill-dark">PAGE ' + (pIdx + 1) + ' / ' + pages.length + '</span>' +
             '</div>' +
-            '<div class="ns-sub">' + esc(s.romaji) + '</div>' +
-            '<div>' + esc(s.en) + '</div>' +
-            (s.ur ? '<div class="ns-rtl" dir="rtl" lang="ur">' + esc(s.ur) + '</div>' : '') +
-            (s.sd ? '<div class="ns-rtl" dir="rtl" lang="sd">' + esc(s.sd) + '</div>' : '') +
-          '</div>'
-        );
+            '<div style="display:flex;align-items:center;gap:8px;">' +
+              '<span class="' + levelPillClass(story.level) + '">' + esc(story.level) + '</span>' +
+              '<button type="button" id="ns-dokkai-mark" class="ns-pill-btn">' + (isMarked ? 'Marked Read' : 'Mark Read') + '</button>' +
+            '</div>' +
+          '</div>';
+
+        var coverBanner =
+          '<div class="ns-story-cover" style="height:170px;margin-bottom:16px;cursor:default;">' +
+            themeCoverSvg(story.animeTheme || "shrineFestival") +
+            '<div class="ns-story-cover-top"><span class="' + levelPillClass(story.level) + '">' + esc(story.level) + '</span><span class="ns-pill-dark">' + esc((story.genres || []).join(" · ")) + '</span></div>' +
+            '<div class="ns-story-cover-bot" style="background:linear-gradient(to top,rgba(8,12,24,0.86),transparent);padding:10px 8px 4px;margin:0 -8px -4px;"><div style="font-size:19px;font-weight:700;">' + esc(story.titleEn) + ' — ' + esc(story.titleJp) + '</div><div style="font-size:12.5px;color:#CBD5E1;margin-top:2px;">' + esc(curPage.heading || '') + '</div></div>' +
+          '</div>';
+
+        var paragraphHtml = curPage.sentences.map(function (s) {
+          return '<span style="cursor:pointer;" data-speak="' + esc(stripFurigana(s.jp)) + '">' + formatRuby(s.jp, state.furigana) + '</span>';
+        }).join(" ");
+
+        var transHtml = state.dokkaiShowTrans
+          ? '<div class="ns-box" style="margin-top:16px;">' +
+              curPage.sentences.map(function (s, idx) {
+                return '<div style="' + (idx > 0 ? 'margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);' : '') + '">' +
+                  '<div class="ns-sub" style="margin-bottom:4px;">' + esc(s.romaji) + '</div>' +
+                  '<div>' + esc(s.en) + '</div>' +
+                  (s.ur ? '<div class="ns-rtl" dir="rtl" lang="ur">' + esc(s.ur) + '</div>' : '') +
+                  (s.sd ? '<div class="ns-rtl" dir="rtl" lang="sd">' + esc(s.sd) + '</div>' : '') +
+                '</div>';
+              }).join("") +
+            '</div>'
+          : '';
+
+        var readerCard =
+          '<div class="ns-reader-card">' +
+            '<div class="ns-reader-jp">' + paragraphHtml + '</div>' +
+            transHtml +
+            '<div class="ns-reader-pills">' +
+              '<button type="button" id="ns-furi-btn" class="ns-pill-btn"><span style="color:#2DD4BF;font-weight:700;">あ</span> ' + (state.furigana ? 'Hide furigana' : 'Show furigana') + '</button>' +
+              '<button type="button" id="ns-dokkai-trans" class="ns-pill-btn">' + (state.dokkaiShowTrans ? 'Hide translation' : 'Show translation') + '</button>' +
+              '<button type="button" class="ns-pill-btn" data-speak="' + esc(pageText) + '">Read page</button>' +
+            '</div>' +
+          '</div>';
+
+        var quizHtml = "";
+        if (isLast) {
+          var opts = story.options.map(function (opt, idx) {
+            var cls = "ns-quiz-opt";
+            if (typeof chosen === "number") {
+              if (idx === story.answerIndex) cls += " is-correct";
+              else if (idx === chosen) cls += " is-wrong";
+            }
+            return '<button type="button" class="' + cls + '" data-dokkai="' + esc(story.id) + '" data-opt="' + idx + '">' + esc(opt) + '</button>';
+          }).join("");
+          quizHtml =
+            '<div class="ns-panel">' +
+              '<strong>Comprehension Check: ' + esc(story.question) + '</strong>' +
+              opts +
+            '</div>';
+        }
+
+        var pager =
+          '<div class="ns-toolbar">' +
+            '<button type="button" id="ns-dokkai-prev" class="ns-btn"' + (pIdx === 0 ? ' disabled' : '') + '>Previous</button>' +
+            '<span>Page ' + (pIdx + 1) + ' / ' + pages.length + '</span>' +
+            '<button type="button" id="ns-dokkai-next" class="ns-btn is-primary">' + (isLast ? 'Finish & Mark' : 'Next') + '</button>' +
+          '</div>';
+
+        root.innerHTML = '<div class="ns-reader-wrap">' + topBar + coverBanner + readerCard + quizHtml + pager + '</div>';
+        return;
+      }
+    }
+
+    var allGenres = [];
+    DATA.passages.forEach(function (p) {
+      (p.genres || []).forEach(function (g) {
+        if (allGenres.indexOf(g) === -1) allGenres.push(g);
+      });
+    });
+
+    var counts = {
+      ALL: DATA.passages.length,
+      N5: DATA.passages.filter(function (p) { return p.level === "N5"; }).length,
+      N4: DATA.passages.filter(function (p) { return p.level === "N4"; }).length,
+      N3: DATA.passages.filter(function (p) { return p.level === "N3"; }).length,
+      N5M: DATA.passages.filter(function (p) { return p.level === "N5" && state.dokkaiMarkedIds.indexOf(p.id) !== -1; }).length,
+      N4M: DATA.passages.filter(function (p) { return p.level === "N4" && state.dokkaiMarkedIds.indexOf(p.id) !== -1; }).length,
+      N3M: DATA.passages.filter(function (p) { return p.level === "N3" && state.dokkaiMarkedIds.indexOf(p.id) !== -1; }).length
+    };
+
+    var pctTotal = counts.ALL ? Math.round((state.dokkaiMarkedIds.length / counts.ALL) * 100) : 0;
+
+    var levelBtns = [
+      { id: "ALL", label: "All (" + counts.ALL + ")" },
+      { id: "N5", label: "N5 · " + counts.N5M + "/" + counts.N5 },
+      { id: "N4", label: "N4 · " + counts.N4M + "/" + counts.N4 },
+      { id: "N3", label: "N3 · " + counts.N3M + "/" + counts.N3 },
+      { id: "SAVED", label: "Saved ★ (" + state.dokkaiSavedIds.length + ")" },
+      { id: "MARKED", label: "Read (" + state.dokkaiMarkedIds.length + ")" }
+    ].map(function (lvl) {
+      return '<button type="button" class="ns-tab ' + (state.dokkaiLevel === lvl.id ? 'is-active' : '') + '" data-dokkai-lvl="' + lvl.id + '">' + lvl.label + '</button>';
+    }).join("");
+
+    var genreBtns = '<button type="button" class="ns-chip ' + (state.dokkaiGenre === "ALL" ? 'is-active' : '') + '" data-dokkai-genre="ALL">All Genres</button>' +
+      allGenres.map(function (g) {
+        return '<button type="button" class="ns-chip ' + (state.dokkaiGenre === g ? 'is-active' : '') + '" data-dokkai-genre="' + esc(g) + '">' + esc(g) + '</button>';
       }).join("");
 
-      var opts = p.options.map(function (opt, idx) {
-        var cls = "ns-quiz-opt";
-        if (typeof chosen === "number") {
-          if (idx === p.answerIndex) cls += " is-correct";
-          else if (idx === chosen) cls += " is-wrong";
-        }
-        return '<button type="button" class="' + cls + '" data-dokkai="' + esc(p.id) + '" data-opt="' + idx + '">' + esc(opt) + '</button>';
-      }).join("");
+    var qStr = state.dokkaiSearch.trim().toLowerCase();
+    var filtered = DATA.passages.map(function (p, i) { return { p: p, rank: i + 1 }; }).filter(function (row) {
+      var p = row.p;
+      if (state.dokkaiLevel === "MARKED") {
+        if (state.dokkaiMarkedIds.indexOf(p.id) === -1) return false;
+      } else if (state.dokkaiLevel === "SAVED") {
+        if (state.dokkaiSavedIds.indexOf(p.id) === -1) return false;
+      } else if (state.dokkaiLevel !== "ALL" && p.level !== state.dokkaiLevel) {
+        return false;
+      }
+      if (state.dokkaiGenre !== "ALL" && (!p.genres || p.genres.indexOf(state.dokkaiGenre) === -1)) return false;
+      if (!qStr) return true;
+      return (p.titleEn || "").toLowerCase().indexOf(qStr) !== -1 ||
+             (p.titleJp || "").toLowerCase().indexOf(qStr) !== -1 ||
+             (p.description || "").toLowerCase().indexOf(qStr) !== -1;
+    });
+
+    var shown = filtered.slice(0, state.dokkaiLimit);
+    var cardsHtml = shown.map(function (row) {
+      var p = row.p;
+      var pagesCount = (p.pages && p.pages.length) ? p.pages.length : 1;
+      var marked = state.dokkaiMarkedIds.indexOf(p.id) !== -1;
+      var saved = state.dokkaiSavedIds.indexOf(p.id) !== -1;
 
       return (
-        '<article class="ns-panel">' +
-          '<div class="ns-card-top"><span class="ns-badge">' + esc(p.level) + ' · DOKKAI</span><span>' + esc(p.titleJp) + '</span></div>' +
-          '<h2 style="margin:8px 0 12px;">' + esc(p.titleEn) + '</h2>' +
-          sents +
-          '<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">' +
-            '<strong>Question: ' + esc(p.question) + '</strong>' +
-            opts +
+        '<article class="ns-story-card ' + (marked ? 'is-memorized' : '') + '">' +
+          '<div>' +
+            '<div class="ns-c2k-top" style="margin-bottom:8px;">' +
+              '<span class="ns-c2k-rank">#' + String(row.rank).padStart(3, "0") + ' · ' + esc(p.level) + '</span>' +
+              '<div style="display:flex;gap:5px;">' +
+                '<button type="button" class="ns-mini-btn" data-speak="' + esc(stripFurigana(p.titleJp)) + '">Audio</button>' +
+                '<button type="button" class="ns-mini-btn ' + (saved ? 'is-saved' : '') + '" data-save-story="' + esc(p.id) + '">' + (saved ? '★' : '☆') + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="ns-story-cover" data-open-story="' + esc(p.id) + '">' +
+              themeCoverSvg(p.animeTheme || "shrineFestival") +
+              '<div class="ns-story-cover-top">' +
+                '<span class="' + levelPillClass(p.level) + '">' + esc(p.level) + '</span>' +
+                '<span class="ns-pill-dark">' + pagesCount + ' pages</span>' +
+              '</div>' +
+              '<div class="ns-story-cover-bot" style="background:linear-gradient(to top,rgba(8,12,24,0.82),transparent);padding:8px 6px 2px;margin:0 -6px -2px;font-size:16px;font-weight:700;">' + esc(stripFurigana(p.titleJp)) + '</div>' +
+            '</div>' +
+            '<h3 style="margin:10px 0 4px;font-size:16px;cursor:pointer;" data-open-story="' + esc(p.id) + '">' + esc(p.titleEn) + '</h3>' +
+            '<p class="ns-sub" style="margin:0;">' + esc(p.description || '') + '</p>' +
+            '<div class="ns-sub" style="margin-top:6px;font-size:11px;">' + esc((p.genres || []).join(" · ")) + '</div>' +
+          '</div>' +
+          '<div class="ns-story-footer">' +
+            '<span data-open-story="' + esc(p.id) + '" style="cursor:pointer;">' + (marked ? 'Completed · Review' : 'Tap to read') + '</span>' +
+            '<button type="button" class="ns-tick-btn ' + (marked ? 'checked' : '') + '" data-mark-story="' + esc(p.id) + '">✓</button>' +
           '</div>' +
         '</article>'
       );
     }).join("");
+
+    var moreHtml = shown.length < filtered.length
+      ? '<div style="text-align:center;margin-top:18px;"><button type="button" id="ns-dokkai-more" class="ns-btn is-primary">Show 24 More (' + (filtered.length - shown.length) + ' left)</button></div>'
+      : '';
+
+    root.innerHTML =
+      '<div class="ns-toolbar" style="flex-direction:column;align-items:stretch;">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">' +
+          '<div class="ns-tabs">' + levelBtns + '</div>' +
+          '<input id="ns-dokkai-search" class="ns-input" style="max-width:260px;" type="search" placeholder="Search 300 N5-N3 stories..." value="' + esc(state.dokkaiSearch) + '" />' +
+        '</div>' +
+        '<div class="ns-progress-track"><div class="ns-progress-fill" style="width:' + pctTotal + '%;"></div></div>' +
+        '<div class="ns-sub" style="display:flex;justify-content:space-between;"><span>Showing ' + shown.length + ' of ' + filtered.length + ' stories</span><span>' + state.dokkaiMarkedIds.length + ' / ' + counts.ALL + ' Read (' + pctTotal + '%)</span></div>' +
+      '</div>' +
+      '<div class="ns-chip-row">' + genreBtns + '</div>' +
+      (shown.length
+        ? '<div class="ns-story-grid">' + cardsHtml + '</div>' + moreHtml
+        : '<div class="ns-panel">No stories match this filter.</div>');
+  }
+
+  function renderTango(root) {
+    var base = DATA.subappBasePath || "subapps/";
+    root.innerHTML =
+      '<div class="ns-panel">' +
+        '<h2 style="margin:0 0 6px;">Tango &amp; Standalone Studios</h2>' +
+        '<p class="ns-sub" style="margin:0 0 14px;">Open full interactive Kanji, Core 2000 Lexicon, and Bunpo apps directly in your browser.</p>' +
+        '<div class="ns-subapp-links">' +
+          '<a class="ns-subapp-card" href="' + esc(base + "kanjikaku.html") + '"><strong>KanjiKaku N5–N3</strong><div class="ns-sub">Stroke order, radicals &amp; SRS study</div></a>' +
+          '<a class="ns-subapp-card" href="' + esc(base + "core2000.html") + '"><strong>Core 2000 Lexicon</strong><div class="ns-sub">2000 essential vocabulary words</div></a>' +
+          '<a class="ns-subapp-card" href="' + esc(base + "bunpou-studio.html") + '"><strong>Bunpo Studio (Full)</strong><div class="ns-sub">Standalone JLPT N5 &amp; N4 grammar app</div></a>' +
+        '</div>' +
+      '</div>';
   }
 
   function renderChoukai(root) {
@@ -833,6 +1342,7 @@ const OFFLINE_STUDIO_JS_BODY = `
   }
 
   function renderPractice(root) {
+    var base = DATA.subappBasePath || "subapps/";
     var picked = DATA.rules.filter(function (r) { return isPracticeSelected(r.id); });
     var tools =
       '<div class="ns-panel">' +
@@ -855,10 +1365,9 @@ const OFFLINE_STUDIO_JS_BODY = `
     if (mount && window.__HAS_CATEGORIZED_SUBAPPS__) {
       mount.innerHTML =
         '<div class="ns-subapp-links">' +
-          '<a class="ns-subapp-card" href="subapps/bunpou-studio.html"><strong>Bunpo Studio (Full)</strong><div class="ns-sub">Open standalone Bunpo sub-app</div></a>' +
-          '<a class="ns-subapp-card" href="subapps/kanjikaku.html"><strong>KanjiKaku N5–N3</strong><div class="ns-sub">Open stroke order & radical studio</div></a>' +
-          '<a class="ns-subapp-card" href="subapps/core2000.html"><strong>Core 2000 Lexicon</strong><div class="ns-sub">Open 2000-word vocabulary deck</div></a>' +
-          '<a class="ns-subapp-card" href="bunpou-studio-grammar-book.html"><strong>Printable Grammar Book</strong><div class="ns-sub">All 152 rules ready to print</div></a>' +
+          '<a class="ns-subapp-card" href="' + esc(base + "bunpou-studio.html") + '"><strong>Bunpo Studio (Full)</strong><div class="ns-sub">Open standalone Bunpo sub-app</div></a>' +
+          '<a class="ns-subapp-card" href="' + esc(base + "kanjikaku.html") + '"><strong>KanjiKaku N5–N3</strong><div class="ns-sub">Open stroke order &amp; radical studio</div></a>' +
+          '<a class="ns-subapp-card" href="' + esc(base + "core2000.html") + '"><strong>Core 2000 Lexicon</strong><div class="ns-sub">Open 2000-word vocabulary deck</div></a>' +
         '</div>';
     }
   }
@@ -937,6 +1446,125 @@ const OFFLINE_STUDIO_JS_BODY = `
     var fFlip = document.getElementById("ns-flash-flip");
     if (fFlip) fFlip.onclick = function () { state.flashFlipped = !state.flashFlipped; render(); };
 
+    var dSearchEl = document.getElementById("ns-dokkai-search");
+    if (dSearchEl) {
+      dSearchEl.oninput = function (e) {
+        state.dokkaiSearch = e.target.value || "";
+        state.dokkaiLimit = 24;
+        renderDokkai(root);
+        bindHandlers();
+        var refocusedD = document.getElementById("ns-dokkai-search");
+        if (refocusedD) {
+          refocusedD.focus();
+          refocusedD.setSelectionRange(state.dokkaiSearch.length, state.dokkaiSearch.length);
+        }
+      };
+    }
+
+    var dMoreBtn = document.getElementById("ns-dokkai-more");
+    if (dMoreBtn) {
+      dMoreBtn.onclick = function () {
+        state.dokkaiLimit += 24;
+        render();
+      };
+    }
+
+    root.querySelectorAll("[data-mark-story]").forEach(function (btn) {
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        toggleStoryMark(btn.getAttribute("data-mark-story"));
+      };
+    });
+
+    root.querySelectorAll("[data-save-story]").forEach(function (btn) {
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        toggleStorySave(btn.getAttribute("data-save-story"));
+      };
+    });
+
+    root.querySelectorAll("[data-dokkai-lvl]").forEach(function (btn) {
+      btn.onclick = function () {
+        state.dokkaiLevel = btn.getAttribute("data-dokkai-lvl");
+        state.dokkaiLimit = 24;
+        render();
+      };
+    });
+
+    root.querySelectorAll("[data-dokkai-genre]").forEach(function (btn) {
+      btn.onclick = function () {
+        var g = btn.getAttribute("data-dokkai-genre");
+        state.dokkaiGenre = (g !== "ALL" && state.dokkaiGenre === g) ? "ALL" : g;
+        state.dokkaiLimit = 24;
+        render();
+      };
+    });
+
+    root.querySelectorAll("[data-open-story]").forEach(function (el) {
+      el.onclick = function () {
+        state.dokkaiStoryId = el.getAttribute("data-open-story");
+        state.dokkaiPageIdx = 0;
+        render();
+        window.scrollTo(0, 0);
+      };
+    });
+
+    var dokkaiBack = document.getElementById("ns-dokkai-back");
+    if (dokkaiBack) {
+      dokkaiBack.onclick = function () {
+        state.dokkaiStoryId = null;
+        state.dokkaiPageIdx = 0;
+        render();
+      };
+    }
+
+    var dokkaiMark = document.getElementById("ns-dokkai-mark");
+    if (dokkaiMark && state.dokkaiStoryId) {
+      dokkaiMark.onclick = function () {
+        toggleStoryMark(state.dokkaiStoryId);
+      };
+    }
+
+    var dokkaiTrans = document.getElementById("ns-dokkai-trans");
+    if (dokkaiTrans) {
+      dokkaiTrans.onclick = function () {
+        state.dokkaiShowTrans = !state.dokkaiShowTrans;
+        render();
+      };
+    }
+
+    var dokkaiPrev = document.getElementById("ns-dokkai-prev");
+    if (dokkaiPrev) {
+      dokkaiPrev.onclick = function () {
+        if (state.dokkaiPageIdx > 0) {
+          state.dokkaiPageIdx -= 1;
+          render();
+          window.scrollTo(0, 0);
+        }
+      };
+    }
+
+    var dokkaiNext = document.getElementById("ns-dokkai-next");
+    if (dokkaiNext) {
+      dokkaiNext.onclick = function () {
+        var story = DATA.passages.find(function (p) { return p.id === state.dokkaiStoryId; });
+        var total = (story && story.pages) ? story.pages.length : 1;
+        if (state.dokkaiPageIdx < total - 1) {
+          state.dokkaiPageIdx += 1;
+          render();
+          window.scrollTo(0, 0);
+        } else {
+          if (state.dokkaiStoryId && state.dokkaiMarkedIds.indexOf(state.dokkaiStoryId) === -1) {
+            state.dokkaiMarkedIds.push(state.dokkaiStoryId);
+            writeJson("nihongo_dokkai_completed_v1", state.dokkaiMarkedIds);
+          }
+          state.dokkaiStoryId = null;
+          state.dokkaiPageIdx = 0;
+          render();
+        }
+      };
+    }
+
     root.querySelectorAll("[data-dokkai]").forEach(function (btn) {
       btn.onclick = function () {
         state.dokkaiAnswers[btn.getAttribute("data-dokkai")] = Number(btn.getAttribute("data-opt"));
@@ -985,6 +1613,7 @@ const OFFLINE_STUDIO_JS_BODY = `
     var root = document.getElementById("ns-app-root");
     if (!root) return;
     if (state.tab === "bunpo") renderBunpo(root);
+    else if (state.tab === "tango") renderTango(root);
     else if (state.tab === "dokkai") renderDokkai(root);
     else if (state.tab === "choukai") renderChoukai(root);
     else renderPractice(root);
@@ -1022,7 +1651,8 @@ const SHELL_HEADER_MARKUP = `
     </div>
     <nav class="ns-tabs" aria-label="Study Sections">
       <button type="button" class="ns-tab is-active" data-nav-tab="bunpo">Bunpo</button>
-      <button type="button" class="ns-tab" data-nav-tab="dokkai">Dokkai</button>
+      <button type="button" class="ns-tab" data-nav-tab="tango">Tango</button>
+      <button type="button" class="ns-tab" data-nav-tab="dokkai">Dokkai (N5–N3)</button>
       <button type="button" class="ns-tab" data-nav-tab="choukai">Choukai</button>
       <button type="button" class="ns-tab" data-nav-tab="practice">My Practice</button>
       <button type="button" id="ns-theme-btn" class="ns-btn">Light Mode</button>
@@ -1050,7 +1680,7 @@ export function buildOfflineInteractiveStudioHtml(
 </head>
 <body>
 ${SHELL_HEADER_MARKUP}
-  <script>window.__NIHONGO_STUDIO_DATA__=${serializeForInlineScript(compact)};window.__HAS_CATEGORIZED_SUBAPPS__=false;</script>
+  <script>window.__NIHONGO_STUDIO_DATA__=${serializeForInlineScript(compact)};window.__HAS_CATEGORIZED_SUBAPPS__=${Boolean(payload.subappBasePath)};</script>
   <script>${OFFLINE_STUDIO_JS_BODY}</script>
 </body>
 </html>`;
